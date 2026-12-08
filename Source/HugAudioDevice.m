@@ -618,11 +618,15 @@ static void sLoadDouble(NSString *opName, AudioObjectID objectID, AudioObjectPro
             
             didHog = (pid == getpid());
             
-            [self _restoreState:nil keysToRestore:keysToFetch defaults:@{
-                sVolumesKey: @(1.0),
-                sMutesKey:   @NO,
-                sPansKey:    @(0.5)
-            }];
+            // Only touch the device if we own it. Otherwise the volume would be
+            // set without _prehoggedState saved to restore it later.
+            if (didHog) {
+                [self _restoreState:nil keysToRestore:keysToFetch defaults:@{
+                    sVolumesKey: @(1.0),
+                    sMutesKey:   @NO,
+                    sPansKey:    @(0.5)
+                }];
+            }
         }
     }
 
