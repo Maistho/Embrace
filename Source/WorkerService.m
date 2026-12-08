@@ -106,8 +106,6 @@ static NSDictionary *sReadLoudness(NSURL *internalURL)
         AudioStreamBasicDescription format = [audioFile format];
 
         NSInteger framesRemaining = fileLengthFrames;
-        NSInteger bytesRemaining  = framesRemaining * format.mBytesPerFrame;
-        NSInteger bytesRead = 0;
 
         LoudnessMeasurer *measurer = LoudnessMeasurerCreate(format.mChannelsPerFrame, format.mSampleRate, framesRemaining);
 
@@ -125,9 +123,6 @@ static NSDictionary *sReadLoudness(NSURL *internalURL)
             }
             
             framesRemaining -= frameCount;
-        
-            bytesRead      += frameCount * format.mBytesPerFrame;
-            bytesRemaining -= frameCount * format.mBytesPerFrame;
 
             if (framesRemaining == 0) {
                 break;
