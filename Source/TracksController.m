@@ -224,21 +224,26 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
         if (okToAdd) {
             NSMutableIndexSet *indexSet = [NSMutableIndexSet indexSet];
 
+            if (index > [_tracks count]) index = [_tracks count];
+
             [[self tableView] beginUpdates];
 
-            for (NSURL *url in results) {
-                Track *track = [Track trackWithFileURL:url];
-                
-                if (track) {
-                    [_tracks insertObject:track atIndex:index];
-                    [indexSet addIndex:index];
-                    index++;
+            @try {
+                for (NSURL *url in results) {
+                    Track *track = [Track trackWithFileURL:url];
+                    
+                    if (track) {
+                        [_tracks insertObject:track atIndex:index];
+                        [indexSet addIndex:index];
+                        index++;
+                    }
                 }
+
+                [[self tableView] insertRowsAtIndexes:indexSet withAnimation:NSTableViewAnimationEffectFade];
+
+            } @finally {
+                [[self tableView] endUpdates];
             }
-
-            [[self tableView] insertRowsAtIndexes:indexSet withAnimation:NSTableViewAnimationEffectFade];
-
-            [[self tableView] endUpdates];
             
             [self _didModifyTracks];
 
@@ -333,15 +338,18 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
 
 - (void) _updateDragCacheWithPasteboard:(NSPasteboard *)pasteboard
 {
-    if ([pasteboard changeCount] == _dragCacheChangeCount) {
+    BOOL isQueuedTrack = ([pasteboard dataForType:EmbraceQueuedTrackPasteboardType] != nil);
+    BOOL isLockedTrack = ([pasteboard dataForType:EmbraceLockedTrackPasteboardType] != nil);
+    BOOL isExternalTrack = !isQueuedTrack && !isLockedTrack;
+
+    // A drag pasteboard's changeCount can repeat between drags. Never trust it alone:
+    // a stale "internal" cache on an external drop leads acceptDrop: into the
+    // internal branch with no dragged rows.
+    if (([pasteboard changeCount] == _dragCacheChangeCount) && (isExternalTrack == _dragCacheIsExternal)) {
         return;
     }
     
     MusicAppPasteboardParseResult *parseResult = [[MusicAppManager sharedInstance] parsePasteboard:pasteboard];
-
-    BOOL isQueuedTrack = ([pasteboard dataForType:EmbraceQueuedTrackPasteboardType] != nil);
-    BOOL isLockedTrack = ([pasteboard dataForType:EmbraceLockedTrackPasteboardType] != nil);
-    BOOL isExternalTrack = !isQueuedTrack && !isLockedTrack;
 
     _dragCacheIsExternal    = isExternalTrack;
     _dragCacheMetadataArray = isExternalTrack ? [parseResult metadataArray] : nil;
@@ -500,8 +508,14 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
         result = [self _addTracksWithURLs:_dragCacheFileURLs atIndex:row];
 
     } else {
+        if ([_draggedIndexSet count] == 0) {
+            EmbraceLog(@"TracksController", @"acceptDrop:... no dragged rows for internal drop, ignoring");
+            return NO;
+        }
+
         [[self tableView] beginUpdates];
 
+        @try {
         if (dragOperation == NSDragOperationCopy) {
             EmbraceLog(@"TracksController", @"Duplicating track from %@ to %ld", _draggedIndexSet, row);
 
@@ -547,9 +561,12 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
 
         [self _didModifyTracks];
 
-        [[self tableView] endUpdates];
-        
         result = YES;
+
+        } @finally {
+            // Always balance beginUpdates, or the table stops laying out rows.
+            [[self tableView] endUpdates];
+        }
     } 
 
     EmbraceLog(@"TracksController", @"acceptDrop:... returning %ld", (long)result);
@@ -655,6 +672,8 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
 
     _dragCacheFileURLs = nil;
     _dragCacheMetadataArray = nil;
+    _dragCacheIsExternal = NO;
+    _dragCacheChangeCount = -1;
 }
 
 
