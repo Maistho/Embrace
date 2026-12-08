@@ -2,6 +2,7 @@
 // MIT License (or) 1-clause BSD License
 
 #import "TracksController.h"
+#import "TrackReorder.h"
 #import "Track.h"
 #import "TrackTableCellView.h"
 #import "AppDelegate.h"
@@ -533,30 +534,11 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
         } else if (dragOperation == NSDragOperationGeneric) {
             EmbraceLog(@"TracksController", @"Moving track from %@ to %ld", _draggedIndexSet, row);
 
-            __block NSInteger oldIndexOffset = 0;
-            __block NSInteger newIndexOffset = 0;
+            NSTableView *tableView = _tableView;
 
-            [_draggedIndexSet enumerateIndexesUsingBlock:^(NSUInteger oldIndex, BOOL *stop) {
-                Track *track = [self trackAtIndex:(oldIndex + oldIndexOffset)];
-                
-                if (track) {
-                    NSInteger toIndex, fromIndex;
-
-                    if (oldIndex < row) {
-                        fromIndex = oldIndex + oldIndexOffset;
-                        toIndex   = row - 1;
-                        oldIndexOffset--;
-                    } else {
-                        fromIndex = oldIndex;
-                        toIndex = row + newIndexOffset;
-                        newIndexOffset++;
-                    }
-
-                    [_tableView moveRowAtIndex:fromIndex toIndex:toIndex];
-                    [_tracks removeObjectAtIndex:fromIndex];
-                    [_tracks insertObject:track atIndex:toIndex];
-                }
-            }];
+            TrackReorderMove(_tracks, _draggedIndexSet, row, ^(NSUInteger fromIndex, NSUInteger toIndex) {
+                [tableView moveRowAtIndex:fromIndex toIndex:toIndex];
+            });
         }
 
         [self _didModifyTracks];

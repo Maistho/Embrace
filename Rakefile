@@ -14,3 +14,9 @@ task :strings do
     end
 end
 
+
+task :test do
+    Dir.chdir(@project) do |f|
+        sh "Tests/run-tests.sh"
+    end
+end
