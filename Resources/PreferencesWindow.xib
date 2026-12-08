@@ -50,7 +50,7 @@
                         </connections>
                     </toolbarItem>
                     <toolbarItem implicitItemIdentifier="NSToolbarFlexibleSpaceItem" id="v5U-07-fgt"/>
-                    <toolbarItem implicitItemIdentifier="0158C887-6CE4-4F1D-855E-03A984EEA45C" label="Appearance" paletteLabel="Appearance" tag="1" image="macwindow.on.rectangle" catalog="system" sizingBehavior="auto" selectable="YES" id="X9F-cn-Knh">
+                    <toolbarItem implicitItemIdentifier="0158C887-6CE4-4F1D-855E-03A984EEA45C" label="Appearance" paletteLabel="Appearance" tag="1" image="interface.window.on.rectangle" catalog="system" sizingBehavior="auto" selectable="YES" id="X9F-cn-Knh">
                         <connections>
                             <action selector="selectPane:" target="-2" id="k8c-4v-YNV"/>
                         </connections>
@@ -398,6 +398,6 @@
     <resources>
         <image name="gearshape" catalog="system" width="16" height="16"/>
         <image name="gearshape.2" catalog="system" width="20" height="16"/>
-        <image name="macwindow.on.rectangle" catalog="system" width="19" height="15"/>
+        <image name="interface.window.on.rectangle" catalog="system" width="19" height="15"/>
     </resources>
 </document>
