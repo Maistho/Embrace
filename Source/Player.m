@@ -64,6 +64,10 @@ static double sMaxVolume = 1.0 - (2.0 / 32767.0);
     
     NSTimeInterval _roundedTimeElapsed;
     NSTimeInterval _roundedTimeRemaining;
+
+    // NO while saved effects are still being restored in the background.
+    // Saving before then would overwrite them.
+    BOOL _didLoadEffects;
 }
 
 
@@ -155,13 +159,17 @@ static double sMaxVolume = 1.0 - (2.0 / 32767.0);
             }
 
             dispatch_async(dispatch_get_main_queue(), ^{
-                // Don't clobber effects set while loading
-                if (![self->_effects count]) [self setEffects:effects];
+                // Keep any effects added while loading, after the restored ones
+                NSArray *addedEffects = self->_effects ?: @[ ];
+
+                self->_didLoadEffects = YES;
+                [self setEffects:[effects arrayByAddingObjectsFromArray:addedEffects]];
             });
         });
 
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0), block);
     } else {
+        _didLoadEffects = YES;
         [self setEffects:@[ ]];
     }
 
@@ -646,6 +654,9 @@ static OSStatus sHandleAudioDevicePropertyChanged(AudioObjectID inObjectID, UInt
 
 - (void) saveEffectState
 {
+    // Until the saved effects are restored, _effects doesn't include them
+    if (!_didLoadEffects) return;
+
     NSMutableArray *effectsStateArray = [NSMutableArray arrayWithCapacity:[_effects count]];
     
     for (Effect *effect in _effects) {
