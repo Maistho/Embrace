@@ -514,6 +514,11 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
             return NO;
         }
 
+        if ((dragOperation != NSDragOperationCopy) && (dragOperation != NSDragOperationGeneric)) {
+            EmbraceLog(@"TracksController", @"acceptDrop:... drop not valid at row %ld, ignoring", (long)row);
+            return NO;
+        }
+
         [[self tableView] beginUpdates];
 
         @try {
