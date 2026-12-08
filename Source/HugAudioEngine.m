@@ -531,7 +531,7 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
             timestamp->mHostTime :
             HugGetCurrentHostTime();
         
-        size_t meterFrameCount = HugLevelMeterGetMaxFrameCount(_leftLevelMeter);
+        size_t meterFrameCount = HugLevelMeterGetMaxFrameCount(leftLevelMeter);
         
         NSInteger offset = 0;
         NSInteger framesRemaining = inNumberFrames;
