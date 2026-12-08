@@ -686,11 +686,7 @@
     if (rowIsSelected) {
         color = TrackTableViewGetRowHighlightColor(rowIsEmphasized);
     } else {
-        if (@available(macOS 10.14, *)) {
-            material = NSVisualEffectMaterialContentBackground;
-        } else {
-            color = [NSColor controlBackgroundColor];
-        }
+        material = NSVisualEffectMaterialContentBackground;
     }
 
     [_timeMaskView setColor:color];

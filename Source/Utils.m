@@ -604,10 +604,8 @@ CGRect GetInsetBounds(NSView *view)
     CGRect  insetBounds = bounds;
 
     // Dark Aqua adds a translucent bezel, pull in by one pixel to match
-    if (@available(macOS 10.14, *)) {
-        if (IsAppearanceDarkAqua(view) && (scale > 1)) {
-            insetBounds = CGRectInset(bounds, 1, 0);
-        }
+    if (IsAppearanceDarkAqua(view) && (scale > 1)) {
+        insetBounds = CGRectInset(bounds, 1, 0);
     }
     
     return insetBounds;
