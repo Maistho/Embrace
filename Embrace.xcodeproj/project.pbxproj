@@ -1311,7 +1311,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAED91FEA011B00EF68C3 /* Worker_Debug.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 			};
 			name = Debug;
 		};
@@ -1319,7 +1318,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEDA1FEA011B00EF68C3 /* Worker_Profile.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 			};
 			name = Profile;
 		};
@@ -1327,7 +1325,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAED81FEA011B00EF68C3 /* Worker_Release.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 			};
 			name = Release;
 		};
@@ -1335,7 +1332,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEDB1FEA011B00EF68C3 /* Worker_Submission.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 			};
 			name = Submission;
 		};
@@ -1343,7 +1339,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEEB1FEA013C00EF68C3 /* CrashPad_Debug.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				SKIP_INSTALL = YES;
 			};
 			name = Debug;
@@ -1352,7 +1347,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEE91FEA013C00EF68C3 /* CrashPad_Profile.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				SKIP_INSTALL = YES;
 			};
 			name = Profile;
@@ -1361,7 +1355,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEEA1FEA013C00EF68C3 /* CrashPad_Release.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				SKIP_INSTALL = YES;
 			};
 			name = Release;
@@ -1370,7 +1363,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEE81FEA013C00EF68C3 /* CrashPad_Submission.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				SKIP_INSTALL = YES;
 			};
 			name = Submission;
@@ -1393,7 +1385,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEE21FEA013000EF68C3 /* Embrace_Debug.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 4.1;
 			};
 			name = Debug;
@@ -1402,7 +1393,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEE31FEA013000EF68C3 /* Embrace_Profile.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 4.1;
 			};
 			name = Profile;
@@ -1417,7 +1407,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEE11FEA013000EF68C3 /* Embrace_Release.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 4.1;
 			};
 			name = Release;
@@ -1432,7 +1421,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 556EAEE01FEA013000EF68C3 /* Embrace_Submission.xcconfig */;
 			buildSettings = {
-				MACOSX_DEPLOYMENT_TARGET = 26.6;
 				MARKETING_VERSION = 4.1;
 			};
 			name = Submission;
