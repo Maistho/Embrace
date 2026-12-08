@@ -201,7 +201,10 @@ static OSStatus sConverterInputCallback(
     // Setup _context and _protectedBuffers
     {
         UInt32 channelCount = format.mChannelsPerFrame;
-        UInt32 totalBytes   = (UInt32)totalFrames * format.mBytesPerFrame;
+
+        // Compute in 64 bits. In 32 bits this wrapped past 2^30 frames
+        // (about 93 minutes at 192 kHz), and the read overran the buffer.
+        size_t totalBytes = (size_t)totalFrames * format.mBytesPerFrame;
 
         AudioBufferList *list = HugAudioBufferListCreate(channelCount, 0, NO);
         
@@ -209,9 +212,18 @@ static OSStatus sConverterInputCallback(
 
         for (NSInteger i = 0; i < channelCount; i++) {
             HugProtectedBuffer *protectedBuffer = [[HugProtectedBuffer alloc] initWithCapacity:totalBytes];
+            
+            if (![protectedBuffer bytes]) {
+                HugLog(@"HugAudioSource", @"Could not allocate %llu bytes for %@", (unsigned long long)totalBytes, _audioFile);
+                HugAudioBufferListFree(list, NO);
+                _error = [NSError errorWithDomain:HugErrorDomain code:HugErrorInvalidFrameCount userInfo:nil];
+                return NO;
+            }
         
+            // mDataByteSize is 32-bit and can't describe buffers over 4 GiB.
+            // Rendering indexes by frame, and _fillBuffer sets the size per read.
             list->mBuffers[i].mNumberChannels = 1;
-            list->mBuffers[i].mDataByteSize = (UInt32)totalBytes;
+            list->mBuffers[i].mDataByteSize = (UInt32)MIN(totalBytes, (size_t)UINT32_MAX);
             list->mBuffers[i].mData = (void *)[protectedBuffer bytes];
 
             [protectedBuffers addObject:protectedBuffer];
@@ -278,8 +290,6 @@ static OSStatus sConverterInputCallback(
 
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         NSInteger framesRemaining = totalFrames;
-        NSInteger bytesRemaining = framesRemaining * bytesPerFrame;
-
         NSInteger bytesRead = 0;
         NSInteger framesAvailable = 0;
 
@@ -299,7 +309,7 @@ static OSStatus sConverterInputCallback(
 
             for (NSInteger i = 0; i < bufferCount; i++) {
                 fillBufferList->mBuffers[i].mNumberChannels = 1;
-                fillBufferList->mBuffers[i].mDataByteSize = (UInt32)bytesRemaining;
+                fillBufferList->mBuffers[i].mDataByteSize = (UInt32)(frameCount * bytesPerFrame);
                 
                 UInt8 *data = (UInt8 *)context->bufferList->mBuffers[i].mData;
                 data += bytesRead;
@@ -326,7 +336,6 @@ static OSStatus sConverterInputCallback(
             framesRemaining -= frameCount;
         
             bytesRead       += frameCount * bytesPerFrame;
-            bytesRemaining  -= frameCount * bytesPerFrame;
         }
 
         if (needsSignal) {
