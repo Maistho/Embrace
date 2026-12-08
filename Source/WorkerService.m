@@ -173,11 +173,17 @@ static NSDictionary *sReadLoudness(NSURL *internalURL)
     if (error) NSLog(@"%@", error);
 
     if (command == WorkerTrackCommandReadMetadata) {
-        dispatch_async(sMetadataQueue, ^{ @autoreleasepool {
+        // XPC messages from the app's main thread arrive at user-initiated QoS,
+        // and the block would inherit that. AVAsset's synchronous getters wait on
+        // AVFoundation threads at default QoS, which is a priority inversion.
+        // Run metadata parsing at default QoS instead.
+        dispatch_block_t block = dispatch_block_create_with_qos_class(DISPATCH_BLOCK_ENFORCE_QOS_CLASS, QOS_CLASS_DEFAULT, 0, ^{ @autoreleasepool {
             if (!sIsCancelled(UUID)) {
                 reply(sReadMetadata(internalURL, originalFilename));
             }
         } });
+
+        dispatch_async(sMetadataQueue, block);
 
     } else if (command == WorkerTrackCommandReadLoudness || command == WorkerTrackCommandReadLoudnessImmediate) {
         BOOL             isImmediate = (command == WorkerTrackCommandReadLoudnessImmediate);

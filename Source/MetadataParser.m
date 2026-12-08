@@ -311,22 +311,10 @@ static NSInteger sGetYear(NSString *yearString)
         parseMetadataItem(item, intoDictionary);
     }
 
-    for (NSString *format in [asset availableMetadataFormats]) {
-        __block NSArray *metadata = nil;
-
-        // MetadataParser runs on a worker queue, so waiting here is fine.
-        dispatch_semaphore_t semaphore = dispatch_semaphore_create(0);
-
-        [asset loadMetadataForFormat:format completionHandler:^(NSArray<AVMetadataItem *> *items, NSError *error) {
-            metadata = items;
-            dispatch_semaphore_signal(semaphore);
-        }];
-
-        dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER);
-
-        for (AVMetadataItem *item in metadata) {
-            parseMetadataItem(item, intoDictionary);
-        }
+    // -metadata holds the items of every available format, which is what
+    // the -metadataForFormat: loop over -availableMetadataFormats collected
+    for (AVMetadataItem *item in [asset metadata]) {
+        parseMetadataItem(item, intoDictionary);
     }
 
     [asset cancelLoading];
