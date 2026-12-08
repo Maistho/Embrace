@@ -55,6 +55,9 @@ static double sMaxVolume = 1.0 - (2.0 / 32767.0);
 
     NSInteger    _setupAndStartPlayback_failureCount;
 
+    // Incremented whenever pending playback setup becomes stale
+    NSUInteger   _playbackGeneration;
+
     id<NSObject> _processActivityToken;
 
     NSHashTable *_listeners;
@@ -554,6 +557,11 @@ static OSStatus sHandleAudioDevicePropertyChanged(AudioObjectID inObjectID, UInt
     Track *track = _currentTrack;
     NSTimeInterval padding = _currentPadding;
 
+    // Stop the previous track and report "preparing" while we wait below.
+    // Otherwise a finished status from the previous track would make
+    // -_handleEngineUpdate mark this track as played and advance again.
+    [_engine prepareForPlayback];
+
     if ([track isResolvingURLs]) {
         EmbraceLog(@"Player", @"%@ isn't ready due to URL resolution", track);
         [self performSelector:@selector(_setupAndStartPlayback) withObject:nil afterDelay:0.1];
@@ -575,8 +583,35 @@ static OSStatus sHandleAudioDevicePropertyChanged(AudioObjectID inObjectID, UInt
         return;
     }
     
-    HugAudioFile *file = [[HugAudioFile alloc] initWithFileURL:fileURL];
-    if (![file open]) {
+    // Opening can take seconds (AVAssetExportSession conversion, slow disks),
+    // so do it off the main thread.
+    NSUInteger generation = ++_playbackGeneration;
+    __weak Player *weakSelf = self;
+
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        HugAudioFile *file = [[HugAudioFile alloc] initWithFileURL:fileURL];
+        BOOL didOpen = [file open];
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [weakSelf _startPlaybackWithFile:file didOpen:didOpen track:track padding:padding generation:generation];
+        });
+    });
+}
+
+
+- (void) _startPlaybackWithFile: (HugAudioFile *) file
+                        didOpen: (BOOL) didOpen
+                          track: (Track *) track
+                        padding: (NSTimeInterval) padding
+                     generation: (NSUInteger) generation
+{
+    // Stopped, skipped, or started another track while the file was opening
+    if ((generation != _playbackGeneration) || (track != _currentTrack)) {
+        EmbraceLog(@"Player", @"Ignoring stale open of %@", file);
+        return;
+    }
+
+    if (!didOpen) {
         EmbraceLog(@"Player", @"Couldn't open %@", file);
         [self hardStop];
         return;
@@ -706,6 +741,7 @@ static OSStatus sHandleAudioDevicePropertyChanged(AudioObjectID inObjectID, UInt
 
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(_setupAndStartPlayback) object:nil];
     _setupAndStartPlayback_failureCount = 0;
+    _playbackGeneration++;
 
     if ([_currentTrack trackStatus] == TrackStatusPreparing) {
         EmbraceLog(@"Player", @"Remarking %@ as queued due to status of preparing", _currentTrack);

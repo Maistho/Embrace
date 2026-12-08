@@ -832,6 +832,13 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
 }
 
 
+- (void) prepareForPlayback
+{
+    [self stopPlayback];
+    _playbackStatus = HugPlaybackStatusPreparing;
+}
+
+
 - (void) stopHardware
 {
     [self stopPlayback];

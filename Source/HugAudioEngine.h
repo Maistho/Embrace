@@ -18,6 +18,10 @@
 // Stops playback of the audio file
 - (void) stopPlayback;
 
+// Stops playback and reports HugPlaybackStatusPreparing until the next
+// -playAudioFile:..., for use while the next file is being opened
+- (void) prepareForPlayback;
+
 // Stops the actual audio hardware
 - (void) stopHardware;
 
