@@ -117,7 +117,7 @@
 		55BC0B1918780A0200D84481 /* CoreAudio.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 55BC0B1818780A0200D84481 /* CoreAudio.framework */; };
 		55BC0B1B18780D1000D84481 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 55BC0B1A18780D1000D84481 /* AudioToolbox.framework */; };
 		55BC0B2B1878E4EF00D84481 /* Utils.m in Sources */ = {isa = PBXBuildFile; fileRef = 55BC0B2A1878E4EF00D84481 /* Utils.m */; };
-		55C24E1518D7D7800057D45E /* HugFastUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = 55C24E1418D7D7800057D45E /* HugFastUtils.m */; settings = {COMPILER_FLAGS = "-Ofast"; }; };
+		55C24E1518D7D7800057D45E /* HugFastUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = 55C24E1418D7D7800057D45E /* HugFastUtils.m */; settings = {COMPILER_FLAGS = "-O3 -ffast-math"; }; };
 		55C82A9E1B57423F0067DEBC /* AUBandpass.aupreset in Resources */ = {isa = PBXBuildFile; fileRef = 55C82A9D1B57423F0067DEBC /* AUBandpass.aupreset */; };
 		55C82AA01B5742EB0067DEBC /* AUParametricEQ.aupreset in Resources */ = {isa = PBXBuildFile; fileRef = 55C82A9F1B5742EB0067DEBC /* AUParametricEQ.aupreset */; };
 		55CF2786187A23BD0042C92A /* MusicAppManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 55CF2785187A23BD0042C92A /* MusicAppManager.m */; };
@@ -145,7 +145,7 @@
 		55F7ABDA18AF1B41006B6FBB /* AUHipass.aupreset in Resources */ = {isa = PBXBuildFile; fileRef = 55F7ABD618AF1B41006B6FBB /* AUHipass.aupreset */; };
 		55F7ABE918B04D91006B6FBB /* DebugController.m in Sources */ = {isa = PBXBuildFile; fileRef = 55F7ABE818B04D91006B6FBB /* DebugController.m */; };
 		55F7ABEB18B04EB0006B6FBB /* DebugWindow.xib in Resources */ = {isa = PBXBuildFile; fileRef = 55F7ABEA18B04EB0006B6FBB /* DebugWindow.xib */; };
-		55F7ABF518B1A18C006B6FBB /* HugLimiter.m in Sources */ = {isa = PBXBuildFile; fileRef = 55F7ABF418B1A18C006B6FBB /* HugLimiter.m */; settings = {COMPILER_FLAGS = "-Ofast"; }; };
+		55F7ABF518B1A18C006B6FBB /* HugLimiter.m in Sources */ = {isa = PBXBuildFile; fileRef = 55F7ABF418B1A18C006B6FBB /* HugLimiter.m */; settings = {COMPILER_FLAGS = "-O3 -ffast-math"; }; };
 		55F7ABFA18B21C31006B6FBB /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 55F7ABF718B21C31006B6FBB /* Localizable.strings */; };
 /* End PBXBuildFile section */
 
