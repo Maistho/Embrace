@@ -160,6 +160,11 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
     NSTimeInterval    _lastOverloadTime;
 
     NSArray<AUAudioUnit *> *_effectAudioUnits;
+
+    // Input blocks / graphs that the render thread may still be using after a
+    // handoff timed out. Released after the next confirmed handoff of that kind.
+    NSMutableArray *_retiredInputBlocks;
+    NSMutableArray *_retiredGraphs;
 }
 
 
@@ -227,13 +232,27 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
             HugRingBufferConfirmReadAll(_statusRingBuffer);
 
             if (blockToSend == atomic_load(&_renderUserInfo.inputBlock)) {
+                // The render thread has switched, earlier input blocks are unused
+                [_retiredInputBlocks removeAllObjects];
                 break;
             }
 
-            if (![self _isRunning]) return;
+            if (![self _isRunning]) {
+                // The output unit stopped while we waited, so nothing is rendering.
+                // Hand off directly, as in the not-running case below.
+                atomic_store(&_renderUserInfo.inputBlock,     nil);
+                atomic_store(&_renderUserInfo.nextInputBlock, blockToSend);
+                [_retiredInputBlocks removeAllObjects];
+                break;
+            }
 
             if (loopGuard >= 1000) {
                 HugLog(@"HugAudioEngine", @"_sendAudioSourceToRenderThread timed out");
+
+                // The render thread may still be calling the old block
+                if (!_retiredInputBlocks) _retiredInputBlocks = [NSMutableArray array];
+                if (_currentInputBlock) [_retiredInputBlocks addObject:_currentInputBlock];
+
                 break;
             }
             
@@ -574,13 +593,28 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
             HugRingBufferConfirmReadAll(_statusRingBuffer);
 
             if (blockToSend == atomic_load(&_renderUserInfo.renderBlock)) {
+                // The render thread has switched, earlier graphs are unused
+                [_retiredGraphs removeAllObjects];
                 break;
             }
 
-            if (![self _isRunning]) return;
+            if (![self _isRunning]) {
+                // The output unit stopped while we waited, so nothing is rendering.
+                // Hand off directly, as in the not-running case below.
+                atomic_store(&_renderUserInfo.renderBlock,     blockToSend);
+                atomic_store(&_renderUserInfo.nextRenderBlock, blockToSend);
+                [_retiredGraphs removeAllObjects];
+                break;
+            }
 
             if (loopGuard >= 1000) {
                 HugLog(@"HugAudioEngine", @"_reconnectGraph timed out");
+
+                // The render thread may still be calling the old graph
+                if (!_retiredGraphs) _retiredGraphs = [NSMutableArray array];
+                if (_graph)            [_retiredGraphs addObject:_graph];
+                if (_graphRenderBlock) [_retiredGraphs addObject:_graphRenderBlock];
+
                 break;
             }
             
