@@ -105,7 +105,7 @@ NSString * const EffectDidDeallocNotification = @"EffectDidDealloc";
         
         NSDictionary *fullState = [NSPropertyListSerialization propertyListWithData:info options:NSPropertyListImmutable format:NULL error:&error];
         if (fullState) [_audioUnit setFullState:fullState];
-        
+
         if (!fullState || error) {
             self = nil;
             return nil;
