@@ -232,12 +232,10 @@ extern Tonality GetTonalityForString(NSString *string)
         return Tonality_Unknown;
     }
     
-    const size_t MaxBufferSize = 1024;
-
-    char buffer[MaxBufferSize];
+    char buffer[1024];
     char *bufferPtr = buffer;
     
-    if (![string getCString:buffer maxLength:MaxBufferSize encoding:NSUTF8StringEncoding]) {
+    if (![string getCString:buffer maxLength:sizeof(buffer) encoding:NSUTF8StringEncoding]) {
         return Tonality_Unknown;
     }
     
