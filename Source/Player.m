@@ -139,14 +139,30 @@ static double sMaxVolume = 1.0 - (2.0 / 32767.0);
 
 - (void) _loadState
 {
-    NSMutableArray *effects = [NSMutableArray array];
-
+    // Restoring audio unit state blocks on a Default QoS thread inside the audio unit, so
+    // build the effects on a Default QoS queue rather than waiting on it from the main thread.
     NSArray *states = [[NSUserDefaults standardUserDefaults] objectForKey:sEffectsKey];
-    if ([states isKindOfClass:[NSArray class]]) {
-        for (NSDictionary *state in states) {
-            Effect *effect = [Effect effectWithStateDictionary:state];
-            if (effect) [effects addObject:effect];
-        }
+    if ([states isKindOfClass:[NSArray class]] && [states count]) {
+        //
+        // dispatch_async inherits the caller's (user-interactive) QoS unless it is explicitly
+        // enforced, which would reproduce the inversion on the background thread.
+        dispatch_block_t block = dispatch_block_create_with_qos_class(DISPATCH_BLOCK_ENFORCE_QOS_CLASS, QOS_CLASS_DEFAULT, 0, ^{
+            NSMutableArray *effects = [NSMutableArray array];
+
+            for (NSDictionary *state in states) {
+                Effect *effect = [Effect effectWithStateDictionary:state];
+                if (effect) [effects addObject:effect];
+            }
+
+            dispatch_async(dispatch_get_main_queue(), ^{
+                // Don't clobber effects set while loading
+                if (![self->_effects count]) [self setEffects:effects];
+            });
+        });
+
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0), block);
+    } else {
+        [self setEffects:@[ ]];
     }
 
     NSNumber *matchLoudnessNumber = [[NSUserDefaults standardUserDefaults] objectForKey:sMatchLoudnessKey];
@@ -177,8 +193,6 @@ static double sMaxVolume = 1.0 - (2.0 / 32767.0);
         [self setStereoBalance:0.5];
     }
     
-    [self setEffects:effects];
-
     NSNumber *volume = [[NSUserDefaults standardUserDefaults] objectForKey:sVolumeKey];
     if (!volume) volume = @0.96;
     [self setVolume:[volume doubleValue]];
