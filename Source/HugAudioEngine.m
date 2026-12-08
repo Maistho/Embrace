@@ -34,7 +34,6 @@ typedef NS_ENUM(NSInteger, PacketType) {
     
     // Transmitted via _errorRingBuffer
     PacketTypeStatusBufferFull = 101, // Uses PacketDataUnknown
-    PacketTypeOverload         = 102, // Uses PacketDataUnknown
     PacketTypeRenderError      = 200, // Uses PacketDataError
 };
 
@@ -83,6 +82,11 @@ typedef struct {
     volatile float preGain;
 
     volatile UInt64 renderStart;
+
+    // Incremented by sHandleAudioDeviceOverload() on a HAL notification thread.
+    // This can't go through _errorRingBuffer, which only supports one writer
+    // (the render thread).
+    _Atomic uint32_t overloadCount;
 } RenderUserInfo;
 
 
@@ -113,9 +117,9 @@ static OSStatus sOutputUnitRenderCallback(
 
 static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNumberAddresses, const AudioObjectPropertyAddress inAddresses[], void *inClientData)
 {
-    PacketDataUnknown packet = { 0, PacketTypeOverload };
-    HugRingBufferWrite((HugRingBuffer *)inClientData, &packet, sizeof(packet));
-    
+    RenderUserInfo *userInfo = (RenderUserInfo *)inClientData;
+    atomic_fetch_add(&userInfo->overloadCount, 1);
+
     return noErr;
 }
 
@@ -321,23 +325,30 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
 
         } else {
             NSAssert(NO, @"Unknown packet type: %ld", (long)unknown->type);
+
+            // Without a known size, the packet can't be skipped. Drop everything
+            // so the buffer doesn't stay stuck on it.
+            HugRingBufferConfirmReadAll(_statusRingBuffer);
+            break;
         }
     }
-    
+
+    // Process overloads
+    {
+        uint32_t newOverloads = atomic_exchange(&_renderUserInfo.overloadCount, 0);
+
+        if (newOverloads > 0) {
+            _lastOverloadTime = [NSDate timeIntervalSinceReferenceDate];
+            overloadCount += newOverloads;
+        }
+    }
+
     // Process error buffer
     for (NSInteger i = 0; i < loopGuard; i++) {
         PacketDataUnknown *unknown = HugRingBufferGetReadPtr(_errorRingBuffer, sizeof(PacketDataUnknown));
         if (!unknown) return;
 
-        if (unknown->type == PacketTypeOverload) {
-            PacketDataUnknown packet;
-            if (!HugRingBufferRead(_errorRingBuffer, &packet, sizeof(PacketDataUnknown))) return;
-
-            _lastOverloadTime = [NSDate timeIntervalSinceReferenceDate];
-
-            overloadCount++;
-           
-        } else if (unknown->type == PacketTypeStatusBufferFull) {
+        if (unknown->type == PacketTypeStatusBufferFull) {
             PacketDataUnknown packet;
             if (!HugRingBufferRead(_errorRingBuffer, &packet, sizeof(PacketDataUnknown))) return;
 
@@ -354,6 +365,9 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
             
         } else {
             NSAssert(NO, @"Unknown packet type: %ld", (long)unknown->type);
+
+            HugRingBufferConfirmReadAll(_errorRingBuffer);
+            break;
         }
     }
     
@@ -636,11 +650,11 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
         };
 
         if (_outputDeviceID) {
-            AudioObjectRemovePropertyListener(_outputDeviceID, &overloadAddress, sHandleAudioDeviceOverload, (void *)_errorRingBuffer);
+            AudioObjectRemovePropertyListener(_outputDeviceID, &overloadAddress, sHandleAudioDeviceOverload, &_renderUserInfo);
         }
         
         if (deviceID) {
-            AudioObjectAddPropertyListener(deviceID, &overloadAddress, sHandleAudioDeviceOverload, (void *)_errorRingBuffer);
+            AudioObjectAddPropertyListener(deviceID, &overloadAddress, sHandleAudioDeviceOverload, &_renderUserInfo);
         }
     }
 
