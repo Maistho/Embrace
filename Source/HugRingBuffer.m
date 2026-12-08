@@ -43,10 +43,17 @@ HugRingBuffer *HugRingBufferCreate(CFIndex capacity)
         addr1 = addr2 = 0;
 
         result = vm_allocate(mach_task_self(), &addr1, capacity * 2, VM_FLAGS_ANYWHERE);
-        if (result != ERR_SUCCESS) continue;
+        if (result != ERR_SUCCESS) {
+            addr1 = 0;
+            continue;
+        }
 
         result = vm_deallocate(mach_task_self(), addr1 + capacity, capacity);
-        if (result != ERR_SUCCESS) continue;
+        if (result != ERR_SUCCESS) {
+            vm_deallocate(mach_task_self(), addr1, capacity * 2);
+            addr1 = 0;
+            continue;
+        }
         
         addr2 = addr1 + capacity;
         vm_prot_t unused1, unused2;
@@ -71,9 +78,12 @@ HugRingBuffer *HugRingBufferCreate(CFIndex capacity)
             
             continue;
         }
+
+        // Success: addr2 mirrors addr1
+        break;
     }
 
-    if (addr2 == (addr1 + capacity)) {
+    if (addr1 && (addr2 == (addr1 + capacity))) {
         HugRingBuffer *buffer = calloc(1, sizeof(HugRingBuffer));
 
         buffer->_bytes = (UInt8 *)addr1;

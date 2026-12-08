@@ -41,7 +41,7 @@ for test in "${tests[@]}"; do
     if ! xcrun clang -fobjc-arc -g -O0 \
         -isysroot "$sdk" -mmacosx-version-min="$target" \
         -fmodules -fmodules-cache-path="$build/ModuleCache" \
-        -I"$root/Source" -I"$root/Tests" \
+        -I"$root/Source" -I"$root/Tests" -include Foundation/Foundation.h \
         -framework Foundation $frameworks \
         "$test" $(for s in $sources; do echo "$root/$s"; done) \
         -o "$build/$name"
