@@ -10,14 +10,54 @@
 #import "MetadataParser.h"
 
 #import <iTunesLibrary/iTunesLibrary.h>
+#import <os/lock.h>
 
 static dispatch_queue_t sMetadataQueue           = nil;
 static dispatch_queue_t sLibraryQueue            = nil;
 static dispatch_queue_t sLoudnessImmediateQueue  = nil;
 static dispatch_queue_t sLoudnessBackgroundQueue = nil;
 
+// Accessed from the XPC connection queue and the worker queues,
+// so only access these via the sIs/sMark functions below.
 static NSMutableSet *sCancelledUUIDs = nil;
 static NSMutableSet *sLoudnessUUIDs  = nil;
+static os_unfair_lock sUUIDsLock = OS_UNFAIR_LOCK_INIT;
+
+
+static void sMarkCancelled(NSUUID *UUID)
+{
+    if (!UUID) return;
+
+    os_unfair_lock_lock(&sUUIDsLock);
+    [sCancelledUUIDs addObject:UUID];
+    os_unfair_lock_unlock(&sUUIDsLock);
+}
+
+
+static BOOL sIsCancelled(NSUUID *UUID)
+{
+    os_unfair_lock_lock(&sUUIDsLock);
+    BOOL result = UUID && [sCancelledUUIDs containsObject:UUID];
+    os_unfair_lock_unlock(&sUUIDsLock);
+
+    return result;
+}
+
+
+// Returns YES if loudness should be read for UUID, and records that it has started
+static BOOL sBeginLoudness(NSUUID *UUID)
+{
+    if (!UUID) return NO;
+
+    os_unfair_lock_lock(&sUUIDsLock);
+
+    BOOL result = ![sCancelledUUIDs containsObject:UUID] && ![sLoudnessUUIDs containsObject:UUID];
+    if (result) [sLoudnessUUIDs addObject:UUID];
+
+    os_unfair_lock_unlock(&sUUIDsLock);
+
+    return result;
+}
 
 
 @interface Worker : NSObject <WorkerProtocol>
@@ -118,7 +158,7 @@ static NSDictionary *sReadLoudness(NSURL *internalURL)
 
 - (void) cancelUUID:(NSUUID *)UUID
 {
-    [sCancelledUUIDs addObject:UUID];
+    sMarkCancelled(UUID);
 }
 
 
@@ -139,7 +179,7 @@ static NSDictionary *sReadLoudness(NSURL *internalURL)
 
     if (command == WorkerTrackCommandReadMetadata) {
         dispatch_async(sMetadataQueue, ^{ @autoreleasepool {
-            if (![sCancelledUUIDs containsObject:UUID]) {
+            if (!sIsCancelled(UUID)) {
                 reply(sReadMetadata(internalURL, originalFilename));
             }
         } });
@@ -149,9 +189,7 @@ static NSDictionary *sReadLoudness(NSURL *internalURL)
         dispatch_queue_t queue       = isImmediate ? sLoudnessImmediateQueue : sLoudnessBackgroundQueue;
 
         dispatch_async(queue, ^{ @autoreleasepool {
-            if (![sCancelledUUIDs containsObject:UUID] && ![sLoudnessUUIDs containsObject:UUID]) {
-                [sLoudnessUUIDs addObject:UUID];
-
+            if (sBeginLoudness(UUID)) {
                 NSDictionary *dictionary = sReadLoudness(internalURL);
 
                 dispatch_async(dispatch_get_main_queue(), ^{
