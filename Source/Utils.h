@@ -42,6 +42,7 @@ extern "C" {
 #endif
 
 extern NSArray *GetAvailableAudioFileUTIs(void);
+extern NSArray<UTType *> *GetAvailableAudioFileContentTypes(void);
 extern BOOL IsAudioFileAtURL(NSURL *fileURL);
 
 extern BOOL LoadPanelState(NSSavePanel *panel, NSString *name);

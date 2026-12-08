@@ -10,3 +10,4 @@ LD_RUNPATH_SEARCH_PATHS = $(inherited) /Library/Frameworks
 ALWAYS_SEARCH_USER_PATHS = NO
 CODE_SIGN_ENTITLEMENTS = Resources/Embrace.entitlements
 
+OTHER_LDFLAGS = $(inherited) -framework UniformTypeIdentifiers

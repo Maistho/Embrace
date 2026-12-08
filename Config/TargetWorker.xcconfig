@@ -5,3 +5,4 @@ GCC_PRECOMPILE_PREFIX_HEADER = YES
 LD_RUNPATH_SEARCH_PATHS = $(inherited) /Library/Frameworks
 CODE_SIGN_ENTITLEMENTS = Resources/Worker.entitlements
 ALWAYS_SEARCH_USER_PATHS = NO
+OTHER_LDFLAGS = $(inherited) -framework UniformTypeIdentifiers

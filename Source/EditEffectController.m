@@ -145,7 +145,8 @@
 
     NSURL *url = [self _urlForPresetDirectory];
     [savePanel setDirectoryURL:url];
-    [savePanel setAllowedFileTypes:@[ @"aupreset" ]];
+    UTType *presetType = [UTType typeWithFilenameExtension:@"aupreset"];
+    if (presetType) [savePanel setAllowedContentTypes:@[ presetType ]];
     [savePanel setNameFieldStringValue:NSLocalizedString(@"Preset", nil)];
 
     __weak id weakEffect = _effect;

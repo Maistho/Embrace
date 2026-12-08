@@ -103,20 +103,20 @@ static NSArray *sGetScriptFileTypes()
    
     NSMutableArray *scriptFiles = [NSMutableArray array];
 
-    NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
-
     for (NSString *item in contents) {
         if ([item hasPrefix:@"."]) continue;
 
         NSURL    *scriptURL = [scriptsDirectoryURL URLByAppendingPathComponent:item];
-        NSString *type      = nil;
+        UTType   *type      = nil;
         NSError  *error     = nil;
 
-        if ([scriptURL getResourceValue:&type forKey:NSURLTypeIdentifierKey error:&error]) {
-            EmbraceLog(@"ScriptsManager", @"Handler '%@' has type: '%@'", scriptURL, type);
+        if ([scriptURL getResourceValue:&type forKey:NSURLContentTypeKey error:&error] && type) {
+            EmbraceLog(@"ScriptsManager", @"Handler '%@' has type: '%@'", scriptURL, [type identifier]);
 
             for (NSString *scriptType in sGetScriptFileTypes()) {
-                if ([workspace type:type conformsToType:scriptType]) {
+                UTType *scriptContentType = [UTType typeWithIdentifier:scriptType];
+
+                if (scriptContentType && [type conformsToType:scriptContentType]) {
                     ScriptFile *scriptFile = [[ScriptFile alloc] initWithURL:scriptURL];
                     [scriptFiles addObject:scriptFile];
                     break;

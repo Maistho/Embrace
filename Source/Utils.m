@@ -163,25 +163,36 @@ NSArray *GetAvailableAudioFileUTIs()
 }
 
 
+NSArray<UTType *> *GetAvailableAudioFileContentTypes(void)
+{
+    NSMutableArray<UTType *> *result = [NSMutableArray array];
+
+    for (NSString *identifier in GetAvailableAudioFileUTIs()) {
+        UTType *type = [UTType typeWithIdentifier:identifier];
+        if (type) [result addObject:type];
+    }
+
+    return result;
+}
+
+
 BOOL IsAudioFileAtURL(NSURL *fileURL)
 {
-    NSWorkspace *workspace = [NSWorkspace sharedWorkspace];
-
-    NSString *type;
+    UTType *type = nil;
     NSError *error;
 
-    if ([fileURL getResourceValue:&type forKey:NSURLTypeIdentifierKey error:&error]) {
-        for (NSString *availableType in GetAvailableAudioFileUTIs()) {
-            if ([workspace type:type conformsToType:availableType]) {
+    if ([fileURL getResourceValue:&type forKey:NSURLContentTypeKey error:&error] && type) {
+        for (UTType *availableType in GetAvailableAudioFileContentTypes()) {
+            if ([type conformsToType:availableType]) {
                 return YES;
             }
         }
 
-        if ([workspace type:type conformsToType:(__bridge NSString *)kUTTypeFolder]) {
+        if ([type conformsToType:UTTypeFolder]) {
             return YES;
         }
 
-        if ([workspace type:type conformsToType:(__bridge NSString *)kUTTypeM3UPlaylist]) {
+        if ([type conformsToType:UTTypeM3UPlaylist]) {
             return YES;
         }
     }
@@ -582,10 +593,7 @@ extern NSColor *GetColorWithMultipliedAlpha(NSColor *inColor, CGFloat inAlpha)
 
 void PerformWithAppearance(NSAppearance *appearance, void (^block)(void))
 {
-    NSAppearance *oldAppearance = [NSAppearance currentAppearance];
-    [NSAppearance setCurrentAppearance:appearance];
-    block();
-    [NSAppearance setCurrentAppearance:oldAppearance];
+    [appearance performAsCurrentDrawingAppearance:block];
 }
 
 

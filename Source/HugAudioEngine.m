@@ -632,7 +632,7 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
         AudioObjectPropertyAddress overloadAddress = {
             kAudioDeviceProcessorOverload,
             kAudioObjectPropertyScopeGlobal,
-            kAudioObjectPropertyElementMaster
+            kAudioObjectPropertyElementMain
         };
 
         if (_outputDeviceID) {

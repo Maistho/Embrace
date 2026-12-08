@@ -83,13 +83,13 @@ static NSString * const sModifiedAtKey = @"modified-at";
 
 #pragma mark - Importing Tracks
 
-static NSString *sGetFileType(NSURL *url)
+static UTType *sGetFileType(NSURL *url)
 {
-    NSString *typeIdentifier = nil;
-    NSError  *error = nil;
-    [url getResourceValue:&typeIdentifier forKey:NSURLTypeIdentifierKey error:&error];
+    UTType  *contentType = nil;
+    NSError *error = nil;
+    [url getResourceValue:&contentType forKey:NSURLContentTypeKey error:&error];
 
-    return typeIdentifier;
+    return contentType;
 }
 
 
@@ -101,20 +101,20 @@ static void sCollectURL(NSURL *inURL, NSMutableArray *results, NSInteger depth)
         return;
     }
     
-    NSString *type = sGetFileType(inURL);
+    UTType *type = sGetFileType(inURL);
     if (!type) return;
 
-    if (UTTypeConformsTo((__bridge CFStringRef)type, kUTTypeM3UPlaylist)) {
+    if ([type conformsToType:UTTypeM3UPlaylist]) {
         if (depth < sMaxDepth) {
             sCollectM3UPlaylistURL(inURL, results, depth + 1);
         }
 
-    } else if (UTTypeConformsTo((__bridge CFStringRef)type, kUTTypeFolder)) {
+    } else if ([type conformsToType:UTTypeFolder]) {
         if (depth < sMaxDepth) {
             sCollectFolderURL(inURL, results, depth + 1);
         }
 
-    } else if (UTTypeConformsTo((__bridge CFStringRef)type, kUTTypeAudiovisualContent) || (depth == 0)) {
+    } else if ([type conformsToType:UTTypeAudiovisualContent] || (depth == 0)) {
         [results addObject:inURL];
     }
 }
@@ -128,7 +128,7 @@ static void sCollectFolderURL(NSURL *inURL, NSMutableArray *results, NSInteger d
         NSDirectoryEnumerationSkipsHiddenFiles;
         
     NSError *error = nil;
-    NSArray *contents = [[NSFileManager defaultManager] contentsOfDirectoryAtURL:inURL includingPropertiesForKeys:@[ NSURLTypeIdentifierKey ] options:options error:&error];
+    NSArray *contents = [[NSFileManager defaultManager] contentsOfDirectoryAtURL:inURL includingPropertiesForKeys:@[ NSURLContentTypeKey ] options:options error:&error];
 
     for (NSURL *url in contents) {
         sCollectURL(url, results, depth);
@@ -361,7 +361,7 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
 - (NSArray<NSString *> *) readableDraggedTypes
 {
     return @[
-        (__bridge NSString *)kUTTypeFileURL,
+        [UTTypeFileURL identifier],
         (__bridge NSString *)kPasteboardTypeFileURLPromise,
         @"com.apple.music.metadata",
         @"com.apple.tv.metadata",
@@ -661,8 +661,6 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
                 [[self tableView] endUpdates];
  
                 [self _didModifyTracks];
-                
-                NSShowAnimationEffect(NSAnimationEffectPoof, [NSEvent mouseLocation], NSZeroSize, nil, nil, nil);
             }
         }
     }
@@ -702,7 +700,7 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
     SEL action = [menuItem action];
 
     if (action == @selector(paste:)) {
-        return [[NSPasteboard generalPasteboard] canReadItemWithDataConformingToTypes:@[ (__bridge NSString *)kUTTypeFileURL, @"NSFilenamesPboardType" ]];
+        return [[NSPasteboard generalPasteboard] canReadItemWithDataConformingToTypes:@[ [UTTypeFileURL identifier], @"NSFilenamesPboardType" ]];
 
     } else if (action == @selector(copy:)) {
         return [[self selectedTracks] count] > 0;
@@ -1075,7 +1073,7 @@ static void sCollectM3UPlaylistURL(NSURL *inURL, NSMutableArray *results, NSInte
     NSPasteboard *pboard = [NSPasteboard generalPasteboard];
 
     NSArray  *filenames = [pboard propertyListForType:@"NSFilenamesPboardType"];
-    NSString *URLString = [pboard stringForType:(__bridge NSString *)kUTTypeFileURL];
+    NSString *URLString = [pboard stringForType:[UTTypeFileURL identifier]];
 
     if (filenames) {
         NSMutableArray *fileURLs = [NSMutableArray array];

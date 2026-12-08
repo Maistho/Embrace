@@ -6,7 +6,6 @@
 #include <mach/mach.h>
 #include <mach-o/dyld.h>
 #include <sys/sysctl.h>
-#import <SystemConfiguration/SystemConfiguration.h>
 
 #if defined(__arm64__)
 static const char *sArch = "arm64";
@@ -77,23 +76,9 @@ static void sSendContents(NSString *name, BOOL force, void (^callback)())
     NSArray  *contents = [[NSFileManager defaultManager] contentsOfDirectoryAtPath:basePath error:NULL];
 
     if ([contents count] > 0) {
-        if (force) {
-            shouldSend = YES;
-
-        } else {
-            const char *hostCString = [[URL host] cStringUsingEncoding:NSUTF8StringEncoding];
-            
-            if (hostCString) {
-                SCNetworkReachabilityRef reachability = SCNetworkReachabilityCreateWithName(NULL, hostCString);
-                SCNetworkReachabilityFlags flags = 0;
-
-                if (SCNetworkReachabilityGetFlags(reachability, &flags)) {
-                    shouldSend = (flags & (kSCNetworkReachabilityFlagsReachable | kSCNetworkReachabilityFlagsConnectionOnTraffic)) > 0;
-                }
-
-                CFRelease(reachability);
-            }
-        }
+        // SCNetworkReachability is deprecated. Attempt the upload instead: a failed
+        // request leaves the file in place, so it is retried on the next send.
+        shouldSend = YES;
     }
 
     if (shouldSend) {

@@ -151,7 +151,8 @@
     if (!updatedName) updatedName = [self suggestedNameWithTracks:nil];
 
     [_savePanel setNameFieldStringValue:updatedName];
-    [_savePanel setAllowedFileTypes:@[ extension ]];
+    UTType *contentType = [UTType typeWithFilenameExtension:extension];
+    [_savePanel setAllowedContentTypes:(contentType ? @[ contentType ] : @[ ])];
     
     [[NSUserDefaults standardUserDefaults] setInteger:index forKey:@"export-index"];
 }

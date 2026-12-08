@@ -4,6 +4,7 @@
 #import "MetadataParser.h"
 #import <AudioToolbox/AudioToolbox.h>
 #import <AVFoundation/AVFoundation.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "TrackKeys.h"
 
 
@@ -311,8 +312,18 @@ static NSInteger sGetYear(NSString *yearString)
     }
 
     for (NSString *format in [asset availableMetadataFormats]) {
-        NSArray *metadata = [asset metadataForFormat:format];
-    
+        __block NSArray *metadata = nil;
+
+        // MetadataParser runs on a worker queue, so waiting here is fine.
+        dispatch_semaphore_t semaphore = dispatch_semaphore_create(0);
+
+        [asset loadMetadataForFormat:format completionHandler:^(NSArray<AVMetadataItem *> *items, NSError *error) {
+            metadata = items;
+            dispatch_semaphore_signal(semaphore);
+        }];
+
+        dispatch_semaphore_wait(semaphore, DISPATCH_TIME_FOREVER);
+
         for (AVMetadataItem *item in metadata) {
             parseMetadataItem(item, intoDictionary);
         }
@@ -468,13 +479,18 @@ static NSInteger sGetYear(NSString *yearString)
         NSTimeInterval duration = CMTimeGetSeconds([asset duration]);
         [_metadata setObject:@(duration) forKey:TrackKeyDuration];
 
-        NSString *type;
-        [_URL getResourceValue:&type forKey:NSURLTypeIdentifierKey error:NULL];
+        UTType *type = nil;
+        [_URL getResourceValue:&type forKey:NSURLContentTypeKey error:NULL];
+
+        BOOL (^conformsTo)(NSString *) = ^(NSString *identifier) {
+            UTType *otherType = [UTType typeWithIdentifier:identifier];
+            return (BOOL)(otherType && [type conformsToType:otherType]);
+        };
 
         if (type && (
-            UTTypeConformsTo((__bridge CFTypeRef)type, CFSTR("public.aifc-audio")) ||
-            UTTypeConformsTo((__bridge CFTypeRef)type, CFSTR("public.aiff-audio")) ||
-            UTTypeConformsTo((__bridge CFTypeRef)type, CFSTR("org.xiph.flac"))
+            conformsTo(@"public.aifc-audio") ||
+            conformsTo(@"public.aiff-audio") ||
+            conformsTo(@"org.xiph.flac")
         )) {
             [self _parseUsingAudioToolbox];
             [self _parseUsingCustomParsers];

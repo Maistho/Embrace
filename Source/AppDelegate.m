@@ -682,7 +682,7 @@
     }
     
     [openPanel setTitle:NSLocalizedString(@"Add to Set List", nil)];
-    [openPanel setAllowedFileTypes:GetAvailableAudioFileUTIs()];
+    [openPanel setAllowedContentTypes:GetAvailableAudioFileContentTypes()];
 
     __weak id weakSetlistController = _setlistController;
 
