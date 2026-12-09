@@ -17,6 +17,7 @@
     BOOL _needsReload;
 
     BOOL _bypassBeforeCompare;
+    BOOL _loadingWindow;
 }
 
 
@@ -34,6 +35,22 @@
 - (NSString *) windowNibName
 {
     return nil;
+}
+
+
+// Without a nib name, NSWindowController never calls -loadWindow on its own
+- (NSWindow *) window
+{
+    if (![super window] && !_loadingWindow) {
+        _loadingWindow = YES;
+        [self windowWillLoad];
+        [self loadWindow];
+        _loadingWindow = NO;
+
+        if ([super window]) [self windowDidLoad];
+    }
+
+    return [super window];
 }
 
 
