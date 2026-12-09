@@ -914,6 +914,21 @@ static OSStatus sHandleAudioDevicePropertyChanged(AudioObjectID inObjectID, UInt
 }
 
 
+- (void) setSpectrumEffect:(Effect *)spectrumEffect
+{
+    if (_spectrumEffect == spectrumEffect) return;
+
+    _spectrumEffect = spectrumEffect;
+    [_engine setSpectrumAudioUnit:[spectrumEffect audioUnit]];
+}
+
+
+- (void) readSpectrumSamplesWithBlock:(PlayerSpectrumSamplesBlock)block
+{
+    [_engine readSpectrumSamplesWithBlock:block];
+}
+
+
 - (void) setEffects:(NSArray *)effects
 {
     if (_effects == effects) return;

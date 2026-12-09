@@ -17,6 +17,7 @@
 #import "HugAudioSource.h"
 
 #import <AVFoundation/AVFoundation.h>
+#import <Accelerate/Accelerate.h>
 
 #include <stdatomic.h>
 
@@ -115,6 +116,31 @@ static OSStatus sOutputUnitRenderCallback(
 }
 
 
+// Render thread: mixes ioData to mono and appends it to ringBuffer.
+// If the reader has fallen behind and there's no room, the samples are dropped.
+static void sWriteSpectrumSamples(HugRingBuffer *ringBuffer, const AudioBufferList *ioData, AUAudioFrameCount frameCount)
+{
+    if (ioData->mNumberBuffers < 1) return;
+
+    const float *left  = ioData->mBuffers[0].mData;
+    const float *right = ioData->mNumberBuffers > 1 ? ioData->mBuffers[1].mData : NULL;
+    if (!left) return;
+
+    CFIndex length = frameCount * sizeof(float);
+    float *destination = HugRingBufferGetWritePtr(ringBuffer, length);
+    if (!destination) return;
+
+    if (right) {
+        float half = 0.5f;
+        vDSP_vasm(left, 1, right, 1, &half, destination, 1, frameCount);
+    } else {
+        memcpy(destination, left, length);
+    }
+
+    HugRingBufferConfirmWrite(ringBuffer, length);
+}
+
+
 static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNumberAddresses, const AudioObjectPropertyAddress inAddresses[], void *inClientData)
 {
     RenderUserInfo *userInfo = (RenderUserInfo *)inClientData;
@@ -150,6 +176,10 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
 
     HugRingBuffer   *_errorRingBuffer;
     HugRingBuffer   *_statusRingBuffer;
+
+    AUAudioUnit     *_spectrumAudioUnit;
+    HugRingBuffer   *_spectrumInputRingBuffer;
+    HugRingBuffer   *_spectrumOutputRingBuffer;
 
     HugPlaybackStatus _playbackStatus;
     NSTimeInterval    _timeElapsed;
@@ -197,6 +227,10 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
         
         _statusRingBuffer = HugRingBufferCreate(8196);
         _errorRingBuffer  = HugRingBufferCreate(8196);
+
+        // About 0.3 s of mono audio at 192 kHz, so a slow main thread doesn't drop samples
+        _spectrumInputRingBuffer  = HugRingBufferCreate(256 * 1024);
+        _spectrumOutputRingBuffer = HugRingBufferCreate(256 * 1024);
     }
 
     return self;
@@ -416,6 +450,9 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
     HugRingBuffer   *statusRingBuffer = _statusRingBuffer;
     HugRingBuffer   *errorRingBuffer  = _errorRingBuffer;
 
+    HugRingBuffer   *spectrumInputRingBuffer  = _spectrumInputRingBuffer;
+    HugRingBuffer   *spectrumOutputRingBuffer = _spectrumOutputRingBuffer;
+
     RenderUserInfo *userInfo = &_renderUserInfo;
 
     HugSimpleGraph *graph = [[HugSimpleGraph alloc] initWithErrorBlock:^(OSStatus err, NSInteger index) {
@@ -514,7 +551,33 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
            
             if (error) {
                 HugLog(@"HugAudioEngine", @"Error when configuring %@: %@", unit, error);
-            } else  {
+
+            } else if (unit == _spectrumAudioUnit) {
+                [graph addBlock:^(
+                    AudioUnitRenderActionFlags *ioActionFlags,
+                    const AudioTimeStamp *timestamp,
+                    AUAudioFrameCount inNumberFrames,
+                    NSInteger inputBusNumber,
+                    AudioBufferList *ioData
+                ) {
+                    sWriteSpectrumSamples(spectrumInputRingBuffer, ioData, inNumberFrames);
+                    return noErr;
+                }];
+
+                [graph addAudioUnit:unit];
+
+                [graph addBlock:^(
+                    AudioUnitRenderActionFlags *ioActionFlags,
+                    const AudioTimeStamp *timestamp,
+                    AUAudioFrameCount inNumberFrames,
+                    NSInteger inputBusNumber,
+                    AudioBufferList *ioData
+                ) {
+                    sWriteSpectrumSamples(spectrumOutputRingBuffer, ioData, inNumberFrames);
+                    return noErr;
+                }];
+
+            } else {
                 [graph addAudioUnit:unit];
             }
         }
@@ -867,6 +930,42 @@ static OSStatus sHandleAudioDeviceOverload(AudioObjectID inObjectID, UInt32 inNu
 - (void) updateVolume:(float)volume
 {
     _renderUserInfo.volume = volume;
+}
+
+
+- (void) setSpectrumAudioUnit:(AUAudioUnit *)audioUnit
+{
+    if (_spectrumAudioUnit == audioUnit) return;
+
+    _spectrumAudioUnit = audioUnit;
+    [self _reconnectGraph];
+
+    // Samples from a previous unit don't belong to this one
+    HugRingBufferConfirmReadAll(_spectrumInputRingBuffer);
+    HugRingBufferConfirmReadAll(_spectrumOutputRingBuffer);
+}
+
+
+- (void) readSpectrumSamplesWithBlock:(HugSpectrumSamplesBlock)block
+{
+    double sampleRate = [[_outputSettings objectForKey:HugAudioSettingSampleRate] doubleValue];
+
+    void (^drain)(HugRingBuffer *, BOOL) = ^(HugRingBuffer *ringBuffer, BOOL isOutput) {
+        CFIndex length = HugRingBufferGetReadableLength(ringBuffer);
+        length -= length % sizeof(float);
+        if (length <= 0) return;
+
+        // The ring buffer's mirrored mapping makes this range contiguous
+        const float *samples = HugRingBufferGetReadPtr(ringBuffer, length);
+        if (!samples) return;
+
+        if (block && sampleRate > 0) block(isOutput, samples, length / sizeof(float), sampleRate);
+
+        HugRingBufferConfirmRead(ringBuffer, length);
+    };
+
+    drain(_spectrumInputRingBuffer,  NO);
+    drain(_spectrumOutputRingBuffer, YES);
 }
 
 

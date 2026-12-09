@@ -100,8 +100,14 @@ TEST_CASE(testFullAndEmpty)
     TEST_CHECK(HugRingBufferWrite(buffer, [data mutableBytes], capacity));
     TEST_CHECK(!HugRingBufferWrite(buffer, &byte, 1), @"write to full buffer");
 
+    TEST_CHECK(HugRingBufferGetReadableLength(buffer) == capacity);
+
     HugRingBufferConfirmReadAll(buffer);
     TEST_CHECK(HugRingBufferGetReadPtr(buffer, 1) == NULL);
+    TEST_CHECK(HugRingBufferGetReadableLength(buffer) == 0);
+
+    TEST_CHECK(HugRingBufferWrite(buffer, &byte, 1));
+    TEST_CHECK(HugRingBufferGetReadableLength(buffer) == 1);
 
     HugRingBufferFree(buffer);
 }

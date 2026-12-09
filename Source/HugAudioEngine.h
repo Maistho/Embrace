@@ -39,6 +39,17 @@
 
 - (void) updateEffectAudioUnits:(NSArray<AUAudioUnit *> *)effectAudioUnits;
 
+// Spectrum taps: capture the signal going into and out of one effect unit,
+// mixed to mono, for live display. Pass nil to stop capturing.
+// The unit must be one of the effect units for anything to be captured.
+- (void) setSpectrumAudioUnit:(AUAudioUnit *)audioUnit;
+@property (nonatomic, readonly) AUAudioUnit *spectrumAudioUnit;
+
+// Calls block with the samples captured since the last call. Call from the
+// main thread.
+typedef void (^HugSpectrumSamplesBlock)(BOOL isOutput, const float *samples, NSInteger count, double sampleRate);
+- (void) readSpectrumSamplesWithBlock:(HugSpectrumSamplesBlock)block;
+
 // Graph -> Player
 @property (nonatomic, copy) void (^updateBlock)(void);
 

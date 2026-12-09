@@ -191,3 +191,9 @@ extern CFIndex HugRingBufferGetCapacity(HugRingBuffer *buffer)
     return buffer->_capacity;
 }
 
+
+extern CFIndex HugRingBufferGetReadableLength(HugRingBuffer *buffer)
+{
+    return buffer ? buffer->_fillCount : 0;
+}
+

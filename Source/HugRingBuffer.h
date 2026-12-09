@@ -25,6 +25,9 @@ extern BOOL HugRingBufferWrite(HugRingBuffer *self, void *buffer, CFIndex length
 
 extern CFIndex HugRingBufferGetCapacity(HugRingBuffer *buffer);
 
+// Number of bytes available to read. Call from the reading thread.
+extern CFIndex HugRingBufferGetReadableLength(HugRingBuffer *buffer);
+
 #ifdef __cplusplus
 }
 #endif

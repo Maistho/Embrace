@@ -38,6 +38,15 @@ extern volatile NSInteger PlayerShouldUseCrashPad;
 @property (nonatomic) double volume;
 
 @property (nonatomic, strong) NSArray<Effect *> *effects;
+
+// Live spectrum: captures the signal going into and out of spectrumEffect
+// while it is in the effect chain. Set to nil when nothing is displaying it.
+@property (nonatomic, strong) Effect *spectrumEffect;
+
+// Calls block on the main thread with the samples (mono) captured since the
+// last call. isOutput is NO for samples going into spectrumEffect.
+typedef void (^PlayerSpectrumSamplesBlock)(BOOL isOutput, const float *samples, NSInteger count, double sampleRate);
+- (void) readSpectrumSamplesWithBlock:(PlayerSpectrumSamplesBlock)block;
 - (void) saveEffectState;
 
 @property (nonatomic) BOOL preventNextTrack;
