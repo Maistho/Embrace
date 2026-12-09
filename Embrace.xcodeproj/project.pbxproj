@@ -44,6 +44,7 @@
 		5517B470233B3F6C00FB45A4 /* Archive.sh in Resources */ = {isa = PBXBuildFile; fileRef = 5517B46F233B3F6C00FB45A4 /* Archive.sh */; };
 		551CE71321B3A3D800D422E4 /* HugLevelMeter.m in Sources */ = {isa = PBXBuildFile; fileRef = 551CE71221B3A3D800D422E4 /* HugLevelMeter.m */; };
 		5A0E1A0429D0000100000004 /* HugSpectrumAnalyzer.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E1A0329D0000100000003 /* HugSpectrumAnalyzer.m */; };
+		5A0E57CF49763CC2846B1806 /* SpectrumMonitor.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0EC500676F6575393C247B /* SpectrumMonitor.m */; };
 		5A0E4DF6D80BF09D1C3980FF /* ParametricEQUnit.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E2210BF005BD29A3206E5 /* ParametricEQUnit.m */; };
 		5A0EB35BB0648F2C506E5BD2 /* HugParametricEQ.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E7D2FFC0ACF396B89858A /* HugParametricEQ.m */; };
 		551CE71A21B3CE9500D422E4 /* HugLinearRamper.m in Sources */ = {isa = PBXBuildFile; fileRef = 551CE71921B3CE9500D422E4 /* HugLinearRamper.m */; };
@@ -258,6 +259,8 @@
 		551CE71221B3A3D800D422E4 /* HugLevelMeter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HugLevelMeter.m; path = Source/HugLevelMeter.m; sourceTree = "<group>"; };
 		5A0E1A0229D0000100000002 /* HugSpectrumAnalyzer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HugSpectrumAnalyzer.h; path = Source/HugSpectrumAnalyzer.h; sourceTree = "<group>"; };
 		5A0E1A0329D0000100000003 /* HugSpectrumAnalyzer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HugSpectrumAnalyzer.m; path = Source/HugSpectrumAnalyzer.m; sourceTree = "<group>"; };
+		5A0E49778244A13D428C5808 /* SpectrumMonitor.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SpectrumMonitor.h; path = Source/SpectrumMonitor.h; sourceTree = "<group>"; };
+		5A0EC500676F6575393C247B /* SpectrumMonitor.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SpectrumMonitor.m; path = Source/SpectrumMonitor.m; sourceTree = "<group>"; };
 		5A0E6E78899C6EAD365C8B47 /* ParametricEQUnit.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ParametricEQUnit.h; path = Source/ParametricEQUnit.h; sourceTree = "<group>"; };
 		5A0E2210BF005BD29A3206E5 /* ParametricEQUnit.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ParametricEQUnit.m; path = Source/ParametricEQUnit.m; sourceTree = "<group>"; };
 		5A0E039BEF0C3915A5B7946A /* HugParametricEQ.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HugParametricEQ.h; path = Source/HugParametricEQ.h; sourceTree = "<group>"; };
@@ -602,6 +605,8 @@
 				551CE71221B3A3D800D422E4 /* HugLevelMeter.m */,
 				5A0E1A0229D0000100000002 /* HugSpectrumAnalyzer.h */,
 				5A0E1A0329D0000100000003 /* HugSpectrumAnalyzer.m */,
+				5A0E49778244A13D428C5808 /* SpectrumMonitor.h */,
+				5A0EC500676F6575393C247B /* SpectrumMonitor.m */,
 				5A0E6E78899C6EAD365C8B47 /* ParametricEQUnit.h */,
 				5A0E2210BF005BD29A3206E5 /* ParametricEQUnit.m */,
 				5A0E039BEF0C3915A5B7946A /* HugParametricEQ.h */,
@@ -1237,6 +1242,7 @@
 				550D883818ACD5F800CC7E3A /* TrackTableView.m in Sources */,
 				551CE71321B3A3D800D422E4 /* HugLevelMeter.m in Sources */,
 				5A0E1A0429D0000100000004 /* HugSpectrumAnalyzer.m in Sources */,
+				5A0E57CF49763CC2846B1806 /* SpectrumMonitor.m in Sources */,
 				5A0E4DF6D80BF09D1C3980FF /* ParametricEQUnit.m in Sources */,
 				5A0EB35BB0648F2C506E5BD2 /* HugParametricEQ.m in Sources */,
 				555953FE21BBEA7D0032EE54 /* HugAudioSettings.m in Sources */,
