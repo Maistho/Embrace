@@ -2,6 +2,7 @@
 // MIT License (or) 1-clause BSD License
 
 #import "EffectAdditions.h"
+#import "ParametricEQUnit.h"
 
 NSString * const EmbraceMappedEffect10BandEQ = @"EmbraceGraphicEQ10";
 NSString * const EmbraceMappedEffect31BandEQ = @"EmbraceGraphicEQ31";
@@ -11,6 +12,8 @@ NSString * const EmbraceMappedEffect31BandEQ = @"EmbraceGraphicEQ31";
 
 + (void) embrace_registerMappedEffects
 {
+    [ParametricEQUnit registerComponent];
+
     AudioComponentDescription acd = {0};
     
     acd.componentType = kAudioUnitType_Effect;
@@ -38,6 +41,7 @@ NSString * const EmbraceMappedEffect31BandEQ = @"EmbraceGraphicEQ31";
     NSDictionary *map = @{
         EmbraceMappedEffect10BandEQ: NSLocalizedString(@"10-band Graphic Equalizer", nil),
         EmbraceMappedEffect31BandEQ: NSLocalizedString(@"31-band Graphic Equalizer", nil),
+        ParametricEQUnitEffectName:  NSLocalizedString(@"Parametric Equalizer", nil),
 
         @"AUDynamicsProcessor":   NSLocalizedString(@"Dynamics Processor", nil),
         @"AUHipass":              NSLocalizedString(@"Highpass Filter", nil),

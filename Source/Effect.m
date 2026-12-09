@@ -5,12 +5,29 @@
 #import "EffectType.h"
 #import "Player.h"
 #import "EditEffectController.h"
+#import "ParametricEQUnit.h"
 
 static NSString *sNameKey = @"name";
 static NSString *sInfoKey = @"info";
 static NSString *sUUIDKey = @"UUID";
 
 NSString * const EffectDidDeallocNotification = @"EffectDidDealloc";
+
+
+static AUAudioUnit *sMakeAudioUnit(AudioComponentDescription description, NSError **outError)
+{
+    AudioComponentDescription ours = [ParametricEQUnit componentDescription];
+
+    // Instantiate our own units directly rather than relying on the registry
+    if (description.componentType         == ours.componentType &&
+        description.componentSubType      == ours.componentSubType &&
+        description.componentManufacturer == ours.componentManufacturer
+    ) {
+        return [[ParametricEQUnit alloc] initWithComponentDescription:description error:outError];
+    }
+
+    return [[AUAudioUnit alloc] initWithComponentDescription:description error:outError];
+}
 
 
 @implementation Effect {
@@ -41,7 +58,7 @@ NSString * const EffectDidDeallocNotification = @"EffectDidDealloc";
         _UUID = UUID ? UUID : [NSUUID UUID];
         
         NSError *error = nil;
-        _audioUnit = [[AUAudioUnit alloc] initWithComponentDescription:[effectType AudioComponentDescription] error:&error];
+        _audioUnit = sMakeAudioUnit([effectType AudioComponentDescription], &error);
         _audioUnitError = error;
 
         if (_audioUnit) {
@@ -134,7 +151,7 @@ NSString * const EffectDidDeallocNotification = @"EffectDidDealloc";
     // to our real AUParameter objects
     //
     NSError *error = nil;
-    AUAudioUnit *fakeUnit = [[AUAudioUnit alloc] initWithComponentDescription:[_audioUnit componentDescription] error:&error];
+    AUAudioUnit *fakeUnit = sMakeAudioUnit([_audioUnit componentDescription], &error);
 
     if (!error) {
         [fakeUnit setFullState:fullState];

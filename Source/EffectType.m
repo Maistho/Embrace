@@ -2,6 +2,7 @@
 // MIT License (or) 1-clause BSD License
 
 #import "EffectType.h"
+#import "ParametricEQUnit.h"
 #import <os/lock.h>
 
 // Saved effects are restored on a background queue while the UI may call
@@ -90,6 +91,9 @@ static BOOL sIsBlacklistedComponent(AudioComponent component)
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSMutableArray *array = [NSMutableArray array];
+
+        // Our own units must be registered before they can be found
+        [ParametricEQUnit registerComponent];
 
         gather(array, kAudioUnitType_Effect);
         gather(array, kAudioUnitType_MusicEffect);

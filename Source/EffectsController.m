@@ -10,6 +10,7 @@
 #import "EffectAdditions.h"
 #import "Player.h"
 #import "Preferences.h"
+#import "ParametricEQUnit.h"
 
 
 typedef NS_ENUM(NSInteger, EffectCategory) {
@@ -25,6 +26,7 @@ static EffectCategory sGetCategory(NSString *name)
     EffectCategory result = EffectCategoryOther;
 
     NSDictionary *map = @{
+        ParametricEQUnitEffectName: @( EffectCategoryEqualizers ),
         @"EmbraceGraphicEQ10":    @( EffectCategoryEqualizers ),
         @"EmbraceGraphicEQ31":    @( EffectCategoryEqualizers ),
 
