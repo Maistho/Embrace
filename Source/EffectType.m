@@ -2,8 +2,12 @@
 // MIT License (or) 1-clause BSD License
 
 #import "EffectType.h"
+#import <os/lock.h>
 
+// Saved effects are restored on a background queue while the UI may call
+// +allEffectTypes on the main thread, so guard the shared state.
 static NSMutableArray *sMappedEffectTypes = nil;
+static os_unfair_lock sMappedEffectTypesLock = OS_UNFAIR_LOCK_INIT;
 
 @implementation EffectType {
     AudioComponent _component;
@@ -32,12 +36,18 @@ static BOOL sIsBlacklistedComponent(AudioComponent component)
           audioComponentDescription: (const AudioComponentDescription *) audioComponentDescription
                        configurator: (MappedEffectTypeConfigurator) configurator
 {
+    EffectType *effectType = [[self alloc] _initAsMappedWithName:name audioComponentDescription:audioComponentDescription configurator:configurator];
+    if (!effectType) return;
+
+    os_unfair_lock_lock(&sMappedEffectTypesLock);
+
     if (!sMappedEffectTypes) {
         sMappedEffectTypes = [NSMutableArray array];
     }
 
-    EffectType *effectType = [[self alloc] _initAsMappedWithName:name audioComponentDescription:audioComponentDescription configurator:configurator];
-    if (effectType) [sMappedEffectTypes addObject:effectType];
+    [sMappedEffectTypes addObject:effectType];
+
+    os_unfair_lock_unlock(&sMappedEffectTypesLock);
 }
 
 + (NSArray *) allEffectTypes
@@ -77,18 +87,22 @@ static BOOL sIsBlacklistedComponent(AudioComponent component)
         [array addObjectsFromArray:types];
     };
 
-    if (!sBuiltInEffectTypes) {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
         NSMutableArray *array = [NSMutableArray array];
 
         gather(array, kAudioUnitType_Effect);
         gather(array, kAudioUnitType_MusicEffect);
         
         sBuiltInEffectTypes = array;
-    }
+    });
     
     NSMutableArray *result = [NSMutableArray array];
     
-    if (sMappedEffectTypes)  [result addObjectsFromArray:sMappedEffectTypes];
+    os_unfair_lock_lock(&sMappedEffectTypesLock);
+    if (sMappedEffectTypes) [result addObjectsFromArray:sMappedEffectTypes];
+    os_unfair_lock_unlock(&sMappedEffectTypesLock);
+
     if (sBuiltInEffectTypes) [result addObjectsFromArray:sBuiltInEffectTypes];
     
     return result;
