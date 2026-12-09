@@ -44,6 +44,9 @@
 		5517B470233B3F6C00FB45A4 /* Archive.sh in Resources */ = {isa = PBXBuildFile; fileRef = 5517B46F233B3F6C00FB45A4 /* Archive.sh */; };
 		551CE71321B3A3D800D422E4 /* HugLevelMeter.m in Sources */ = {isa = PBXBuildFile; fileRef = 551CE71221B3A3D800D422E4 /* HugLevelMeter.m */; };
 		5A0E1A0429D0000100000004 /* HugSpectrumAnalyzer.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E1A0329D0000100000003 /* HugSpectrumAnalyzer.m */; };
+		5A0E990186A80C56A7A7C267 /* EditParametricEQEffectController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E651FE1CB20AB85656CC6 /* EditParametricEQEffectController.m */; };
+		5A0EA4C96B868421C09FB85D /* ParametricEQEditorView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E3ED0B9A078828A73C454 /* ParametricEQEditorView.m */; };
+		5A0E8701241521CC04C7F66F /* ParametricEQView.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E8E0F5D55CA914A116B66 /* ParametricEQView.m */; };
 		5A0E57CF49763CC2846B1806 /* SpectrumMonitor.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0EC500676F6575393C247B /* SpectrumMonitor.m */; };
 		5A0E4DF6D80BF09D1C3980FF /* ParametricEQUnit.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E2210BF005BD29A3206E5 /* ParametricEQUnit.m */; };
 		5A0EB35BB0648F2C506E5BD2 /* HugParametricEQ.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E7D2FFC0ACF396B89858A /* HugParametricEQ.m */; };
@@ -259,6 +262,12 @@
 		551CE71221B3A3D800D422E4 /* HugLevelMeter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HugLevelMeter.m; path = Source/HugLevelMeter.m; sourceTree = "<group>"; };
 		5A0E1A0229D0000100000002 /* HugSpectrumAnalyzer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HugSpectrumAnalyzer.h; path = Source/HugSpectrumAnalyzer.h; sourceTree = "<group>"; };
 		5A0E1A0329D0000100000003 /* HugSpectrumAnalyzer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HugSpectrumAnalyzer.m; path = Source/HugSpectrumAnalyzer.m; sourceTree = "<group>"; };
+		5A0ED450200CA50BB49DB8D3 /* EditParametricEQEffectController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = EditParametricEQEffectController.h; path = Source/EditParametricEQEffectController.h; sourceTree = "<group>"; };
+		5A0E651FE1CB20AB85656CC6 /* EditParametricEQEffectController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = EditParametricEQEffectController.m; path = Source/EditParametricEQEffectController.m; sourceTree = "<group>"; };
+		5A0EF1CC6A9568AE5866C2DE /* ParametricEQEditorView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ParametricEQEditorView.h; path = Source/ParametricEQEditorView.h; sourceTree = "<group>"; };
+		5A0E3ED0B9A078828A73C454 /* ParametricEQEditorView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ParametricEQEditorView.m; path = Source/ParametricEQEditorView.m; sourceTree = "<group>"; };
+		5A0E40CF11EE9DBAA4D725AB /* ParametricEQView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ParametricEQView.h; path = Source/ParametricEQView.h; sourceTree = "<group>"; };
+		5A0E8E0F5D55CA914A116B66 /* ParametricEQView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ParametricEQView.m; path = Source/ParametricEQView.m; sourceTree = "<group>"; };
 		5A0E49778244A13D428C5808 /* SpectrumMonitor.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SpectrumMonitor.h; path = Source/SpectrumMonitor.h; sourceTree = "<group>"; };
 		5A0EC500676F6575393C247B /* SpectrumMonitor.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = SpectrumMonitor.m; path = Source/SpectrumMonitor.m; sourceTree = "<group>"; };
 		5A0E6E78899C6EAD365C8B47 /* ParametricEQUnit.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ParametricEQUnit.h; path = Source/ParametricEQUnit.h; sourceTree = "<group>"; };
@@ -605,6 +614,12 @@
 				551CE71221B3A3D800D422E4 /* HugLevelMeter.m */,
 				5A0E1A0229D0000100000002 /* HugSpectrumAnalyzer.h */,
 				5A0E1A0329D0000100000003 /* HugSpectrumAnalyzer.m */,
+				5A0ED450200CA50BB49DB8D3 /* EditParametricEQEffectController.h */,
+				5A0E651FE1CB20AB85656CC6 /* EditParametricEQEffectController.m */,
+				5A0EF1CC6A9568AE5866C2DE /* ParametricEQEditorView.h */,
+				5A0E3ED0B9A078828A73C454 /* ParametricEQEditorView.m */,
+				5A0E40CF11EE9DBAA4D725AB /* ParametricEQView.h */,
+				5A0E8E0F5D55CA914A116B66 /* ParametricEQView.m */,
 				5A0E49778244A13D428C5808 /* SpectrumMonitor.h */,
 				5A0EC500676F6575393C247B /* SpectrumMonitor.m */,
 				5A0E6E78899C6EAD365C8B47 /* ParametricEQUnit.h */,
@@ -1242,6 +1257,9 @@
 				550D883818ACD5F800CC7E3A /* TrackTableView.m in Sources */,
 				551CE71321B3A3D800D422E4 /* HugLevelMeter.m in Sources */,
 				5A0E1A0429D0000100000004 /* HugSpectrumAnalyzer.m in Sources */,
+				5A0E990186A80C56A7A7C267 /* EditParametricEQEffectController.m in Sources */,
+				5A0EA4C96B868421C09FB85D /* ParametricEQEditorView.m in Sources */,
+				5A0E8701241521CC04C7F66F /* ParametricEQView.m in Sources */,
 				5A0E57CF49763CC2846B1806 /* SpectrumMonitor.m in Sources */,
 				5A0E4DF6D80BF09D1C3980FF /* ParametricEQUnit.m in Sources */,
 				5A0EB35BB0648F2C506E5BD2 /* HugParametricEQ.m in Sources */,

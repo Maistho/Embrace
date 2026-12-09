@@ -8,6 +8,8 @@
 #import "PreferencesController.h"
 
 #import "EditGraphicEQEffectController.h"
+#import "EditParametricEQEffectController.h"
+#import "ParametricEQUnit.h"
 #import "EditSystemEffectController.h"
 #import "CurrentTrackController.h"
 #import "TracksController.h"
@@ -309,7 +311,8 @@
     for (Effect *effect in [[Player sharedInstance] effects]) {
         NSString *effectName = [[effect type] name];
 
-        if ([effectName isEqualToString:EmbraceMappedEffect10BandEQ] ||
+        if ([effectName isEqualToString:ParametricEQUnitEffectName] ||
+            [effectName isEqualToString:EmbraceMappedEffect10BandEQ] ||
             [effectName isEqualToString:EmbraceMappedEffect31BandEQ] ||
             [effectName isEqualToString:@"AUGraphicEQ"] ||
             [effectName isEqualToString:@"AUNBandEQ"]
@@ -442,6 +445,9 @@
         [effectName isEqualToString:EmbraceMappedEffect31BandEQ]
     ) {
         cls = [EditGraphicEQEffectController class];
+
+    } else if ([effectName isEqualToString:ParametricEQUnitEffectName]) {
+        cls = [EditParametricEQEffectController class];
     }
     
     EditEffectController *controller = [[cls alloc] initWithEffect:effect index:[_editEffectControllers count]];
