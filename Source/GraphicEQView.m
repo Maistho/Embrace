@@ -10,6 +10,20 @@ const CGFloat sKnobHeight      = 15;
 const CGFloat sVerticalPadding = 2;
 const CGFloat sTrackWidth      = 5;
 
+const float GraphicEQViewSpectrumRange = 60;
+
+#define kMaxBands 31
+
+
+@interface GraphicEQSpectrumView : NSView
+
+@property (nonatomic) NSInteger numberOfBands;
+@property (nonatomic) CGFloat bandWidth;
+
+- (void) setInputLevels:(const float *)inputLevels outputLevels:(const float *)outputLevels;
+
+@end
+
 
 @interface GraphicEQControlView : NSControl
 @end
@@ -41,8 +55,9 @@ const CGFloat sTrackWidth      = 5;
     NSArray  *_bandViews;
     NSArray  *_labelViews;
     
-    GraphicEQControlView *_controlView;
-    GraphicEQBandView    *_selectedBandView;
+    GraphicEQControlView  *_controlView;
+    GraphicEQBandView     *_selectedBandView;
+    GraphicEQSpectrumView *_spectrumView;
 
     NSTextField *_topLabel;
     NSTextField *_middleLabel;
@@ -64,6 +79,9 @@ const CGFloat sTrackWidth      = 5;
         [_controlView setTranslatesAutoresizingMaskIntoConstraints:NO];
         
         [self addSubview:_controlView];
+
+        _spectrumView = [[GraphicEQSpectrumView alloc] initWithFrame:CGRectZero];
+        [self addSubview:_spectrumView positioned:NSWindowBelow relativeTo:nil];
     }
 
     return self;
@@ -141,6 +159,17 @@ const CGFloat sTrackWidth      = 5;
         }
 
         [_controlView setFrame:controlFrame];
+
+        // The spectrum spans the band columns horizontally and the tracks vertically
+        GraphicEQBandView *firstBand = [_bandViews firstObject];
+        CGRect trackRect = [self convertRect:[firstBand trackRect] fromView:firstBand];
+
+        CGRect spectrumFrame = controlFrame;
+        spectrumFrame.origin.y    = CGRectGetMinY(trackRect);
+        spectrumFrame.size.height = CGRectGetHeight(trackRect);
+
+        [_spectrumView setFrame:spectrumFrame];
+        [_spectrumView setBandWidth:bandRect.size.width];
     }
 
     // Background view and labels
@@ -347,6 +376,23 @@ const CGFloat sTrackWidth      = 5;
 
 #pragma mark - Audio Unit
 
+- (double) centerFrequencyForBandAtIndex:(NSInteger)index
+{
+    // AUGraphicEQ uses octave bands from 32 Hz, or ISO third-octave bands from 20 Hz
+    if (_numberOfBands == 31) {
+        return 1000.0 * pow(2, (index - 17) / 3.0);
+    } else {
+        return 32.0 * pow(2, index);
+    }
+}
+
+
+- (void) setSpectrumInputLevels:(const float *)inputLevels outputLevels:(const float *)outputLevels
+{
+    [_spectrumView setInputLevels:inputLevels outputLevels:outputLevels];
+}
+
+
 - (void) reloadData
 {
     AudioUnitParameterID parameterID = 0;
@@ -457,6 +503,10 @@ const CGFloat sTrackWidth      = 5;
     _bandViews     = bandViews;
     _labelViews    = labelViews;
     _numberOfBands = numberOfBands;
+
+    [_spectrumView setNumberOfBands:numberOfBands];
+    [_spectrumView setInputLevels:NULL outputLevels:NULL];
+    [self setNeedsLayout:YES];
     
     if (!_topLabel) {
         _topLabel = makeLabel(NSControlSizeSmall);
@@ -498,6 +548,124 @@ const CGFloat sTrackWidth      = 5;
     }
 }
 
+
+@end
+
+
+#pragma mark - Spectrum View
+
+@implementation GraphicEQSpectrumView {
+    float _inputLevels[kMaxBands];
+    float _outputLevels[kMaxBands];
+    BOOL  _hasLevels;
+}
+
+
+- (id) initWithFrame:(NSRect)frameRect
+{
+    if ((self = [super initWithFrame:frameRect])) {
+        [self setWantsLayer:YES];
+        [self setLayerContentsRedrawPolicy:NSViewLayerContentsRedrawOnSetNeedsDisplay];
+    }
+
+    return self;
+}
+
+
+- (NSView *) hitTest:(NSPoint)point
+{
+    return nil;
+}
+
+
+- (void) setNumberOfBands:(NSInteger)numberOfBands
+{
+    _numberOfBands = MIN(numberOfBands, kMaxBands);
+    [self setNeedsDisplay:YES];
+}
+
+
+- (void) setBandWidth:(CGFloat)bandWidth
+{
+    if (_bandWidth != bandWidth) {
+        _bandWidth = bandWidth;
+        [self setNeedsDisplay:YES];
+    }
+}
+
+
+- (void) setInputLevels:(const float *)inputLevels outputLevels:(const float *)outputLevels
+{
+    size_t size = _numberOfBands * sizeof(float);
+    BOOL hasLevels = inputLevels && outputLevels;
+
+    if (hasLevels == _hasLevels && (!hasLevels || (
+        memcmp(_inputLevels, inputLevels, size) == 0 && memcmp(_outputLevels, outputLevels, size) == 0
+    ))) {
+        return;
+    }
+
+    _hasLevels = hasLevels;
+
+    if (hasLevels) {
+        memcpy(_inputLevels,  inputLevels,  size);
+        memcpy(_outputLevels, outputLevels, size);
+    }
+
+    [self setNeedsDisplay:YES];
+}
+
+
+- (void) drawRect:(NSRect)dirtyRect
+{
+    if (!_hasLevels || !_numberOfBands || _bandWidth <= 0) return;
+
+    CGRect bounds = [self bounds];
+
+    CGFloat (^getHeight)(float) = ^(float level) {
+        CGFloat fraction = (level + GraphicEQViewSpectrumRange) / GraphicEQViewSpectrumRange;
+        return round(bounds.size.height * MAX(0, MIN(1, fraction)));
+    };
+
+    NSColor *accentColor = [NSColor controlAccentColor];
+    CGFloat gap = _numberOfBands > 10 ? 3 : 5;
+
+    // Input: bars
+    NSBezierPath *bars = [NSBezierPath bezierPath];
+
+    for (NSInteger i = 0; i < _numberOfBands; i++) {
+        CGFloat height = getHeight(_inputLevels[i]);
+        if (height <= 0) continue;
+
+        CGRect barRect = CGRectMake(i * _bandWidth, 0, _bandWidth, height);
+        [bars appendBezierPathWithRect:CGRectInset(barRect, gap / 2, 0)];
+    }
+
+    [[accentColor colorWithAlphaComponent:0.25] set];
+    [bars fill];
+
+    // Output: a stepped line across the bars
+    NSBezierPath *line = [NSBezierPath bezierPath];
+
+    for (NSInteger i = 0; i < _numberOfBands; i++) {
+        CGFloat y = getHeight(_outputLevels[i]) + 0.75;
+        CGPoint left  = CGPointMake(i * _bandWidth + gap / 2, y);
+        CGPoint right = CGPointMake((i + 1) * _bandWidth - gap / 2, y);
+
+        if (i == 0) {
+            [line moveToPoint:left];
+        } else {
+            [line lineToPoint:left];
+        }
+
+        [line lineToPoint:right];
+    }
+
+    [line setLineWidth:1.5];
+    [line setLineJoinStyle:NSLineJoinStyleRound];
+    [[accentColor colorWithAlphaComponent:0.9] set];
+    [line stroke];
+}
 
 @end
 
