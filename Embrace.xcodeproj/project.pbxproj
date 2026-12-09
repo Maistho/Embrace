@@ -44,6 +44,7 @@
 		5517B470233B3F6C00FB45A4 /* Archive.sh in Resources */ = {isa = PBXBuildFile; fileRef = 5517B46F233B3F6C00FB45A4 /* Archive.sh */; };
 		551CE71321B3A3D800D422E4 /* HugLevelMeter.m in Sources */ = {isa = PBXBuildFile; fileRef = 551CE71221B3A3D800D422E4 /* HugLevelMeter.m */; };
 		5A0E1A0429D0000100000004 /* HugSpectrumAnalyzer.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E1A0329D0000100000003 /* HugSpectrumAnalyzer.m */; };
+		5A0EB35BB0648F2C506E5BD2 /* HugParametricEQ.m in Sources */ = {isa = PBXBuildFile; fileRef = 5A0E7D2FFC0ACF396B89858A /* HugParametricEQ.m */; };
 		551CE71A21B3CE9500D422E4 /* HugLinearRamper.m in Sources */ = {isa = PBXBuildFile; fileRef = 551CE71921B3CE9500D422E4 /* HugLinearRamper.m */; };
 		551CE71D21B3E24400D422E4 /* HugStereoField.m in Sources */ = {isa = PBXBuildFile; fileRef = 551CE71C21B3E24400D422E4 /* HugStereoField.m */; };
 		552C9E491883856A0041C160 /* PreferencesWindow.xib in Resources */ = {isa = PBXBuildFile; fileRef = 552C9E481883856A0041C160 /* PreferencesWindow.xib */; };
@@ -256,6 +257,8 @@
 		551CE71221B3A3D800D422E4 /* HugLevelMeter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HugLevelMeter.m; path = Source/HugLevelMeter.m; sourceTree = "<group>"; };
 		5A0E1A0229D0000100000002 /* HugSpectrumAnalyzer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HugSpectrumAnalyzer.h; path = Source/HugSpectrumAnalyzer.h; sourceTree = "<group>"; };
 		5A0E1A0329D0000100000003 /* HugSpectrumAnalyzer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HugSpectrumAnalyzer.m; path = Source/HugSpectrumAnalyzer.m; sourceTree = "<group>"; };
+		5A0E039BEF0C3915A5B7946A /* HugParametricEQ.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HugParametricEQ.h; path = Source/HugParametricEQ.h; sourceTree = "<group>"; };
+		5A0E7D2FFC0ACF396B89858A /* HugParametricEQ.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HugParametricEQ.m; path = Source/HugParametricEQ.m; sourceTree = "<group>"; };
 		551CE71821B3CE9500D422E4 /* HugLinearRamper.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HugLinearRamper.h; path = Source/HugLinearRamper.h; sourceTree = "<group>"; };
 		551CE71921B3CE9500D422E4 /* HugLinearRamper.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = HugLinearRamper.m; path = Source/HugLinearRamper.m; sourceTree = "<group>"; };
 		551CE71B21B3E24400D422E4 /* HugStereoField.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = HugStereoField.h; path = Source/HugStereoField.h; sourceTree = "<group>"; };
@@ -596,6 +599,8 @@
 				551CE71221B3A3D800D422E4 /* HugLevelMeter.m */,
 				5A0E1A0229D0000100000002 /* HugSpectrumAnalyzer.h */,
 				5A0E1A0329D0000100000003 /* HugSpectrumAnalyzer.m */,
+				5A0E039BEF0C3915A5B7946A /* HugParametricEQ.h */,
+				5A0E7D2FFC0ACF396B89858A /* HugParametricEQ.m */,
 				5555F54E1B4D19220092A8C2 /* HugProtectedBuffer.h */,
 				5555F54F1B4D19220092A8C2 /* HugProtectedBuffer.m */,
 				555953ED21B769D40032EE54 /* HugRingBuffer.h */,
@@ -1227,6 +1232,7 @@
 				550D883818ACD5F800CC7E3A /* TrackTableView.m in Sources */,
 				551CE71321B3A3D800D422E4 /* HugLevelMeter.m in Sources */,
 				5A0E1A0429D0000100000004 /* HugSpectrumAnalyzer.m in Sources */,
+				5A0EB35BB0648F2C506E5BD2 /* HugParametricEQ.m in Sources */,
 				555953FE21BBEA7D0032EE54 /* HugAudioSettings.m in Sources */,
 				550C63B81FE26EE5007841BC /* EscapePod.m in Sources */,
 				55EE45A61CE1D1CA00ECDF13 /* ExportManager.m in Sources */,
