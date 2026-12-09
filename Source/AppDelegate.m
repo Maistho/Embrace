@@ -147,9 +147,6 @@
         [NSURL URLWithString:EmbraceLogsEndpoint],
         [NSData dataWithBytes:EmbraceEndpointKey length:12]
     );
-
-#else
-    #warning EmbracePrivate.m not found, telemetry is disabled
 #endif
 
     if (!HugCrashPadIsDebuggerAttached()) {
@@ -862,7 +859,7 @@
 {
     EmbraceLogMethod();
 
-    NSAlert *(^makeAlertOne)() = ^{
+    NSAlert *(^makeAlertOne)(void) = ^{
         NSAlert *alert = [[NSAlert alloc] init];
         
         [alert setMessageText:NSLocalizedString(@"Send Crash Report?", nil)];
@@ -873,7 +870,7 @@
         return alert;
     };
 
-    NSAlert *(^makeAlertTwo)() = ^{
+    NSAlert *(^makeAlertTwo)(void) = ^{
         NSAlert *alert = [[NSAlert alloc] init];
 
         [alert setMessageText:NSLocalizedString(@"Crash Report Sent", nil)];
@@ -902,7 +899,7 @@
 {
     EmbraceLogMethod();
 
-    NSAlert *(^makeAlertOne)() = ^{
+    NSAlert *(^makeAlertOne)(void) = ^{
         NSAlert *alert = [[NSAlert alloc] init];
         
         [alert setMessageText:NSLocalizedString(@"Send Logs?", nil)];

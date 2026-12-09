@@ -123,10 +123,10 @@ static NSString *sGetExpandedPath(NSString *inPath)
                 }
 
                 dispatch_async(dispatch_get_main_queue(), ^{
-                    _didParseLibrary = YES;
+                    self->_didParseLibrary = YES;
 
-                    if (![_pathToLibraryMetadataMap isEqualToDictionary:pathToLibraryMetadataMap]) {
-                        _pathToLibraryMetadataMap = pathToLibraryMetadataMap;
+                    if (![self->_pathToLibraryMetadataMap isEqualToDictionary:pathToLibraryMetadataMap]) {
+                        self->_pathToLibraryMetadataMap = pathToLibraryMetadataMap;
                         [[NSNotificationCenter defaultCenter] postNotificationName:MusicAppManagerDidUpdateLibraryMetadataNotification object:self];
                     }
                 });

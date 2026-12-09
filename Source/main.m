@@ -4,7 +4,7 @@
 #import <Cocoa/Cocoa.h>
 
 
-static void sLogHello()
+static void sLogHello(void)
 {
     NSBundle *mainBundle = [NSBundle mainBundle];
     NSDictionary *localizedInfoDictionary = [mainBundle localizedInfoDictionary];

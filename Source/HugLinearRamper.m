@@ -15,7 +15,7 @@ struct HugLinearRamper {
 
 #pragma mark - Lifecycle
 
-HugLinearRamper *HugLinearRamperCreate()
+HugLinearRamper *HugLinearRamperCreate(void)
 {
     HugLinearRamper *self = calloc(1, sizeof(HugLinearRamper));
     return self;

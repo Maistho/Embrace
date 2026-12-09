@@ -31,7 +31,7 @@ static NSMutableDictionary *sKeyMap = nil;
 static BOOL sDidInitBasePath = NO;
 static NSString *sBasePath = nil;
 
-static void sSetupStringMap()
+static void sSetupStringMap(void)
 {
     if (sStringMap) return;
 
@@ -65,7 +65,7 @@ static void sSetupStringMap()
 
 
 
-static void sSendContents(NSString *name, BOOL force, void (^callback)())
+static void sSendContents(NSString *name, BOOL force, void (^callback)(void))
 {
     BOOL shouldSend = NO;
 
@@ -180,7 +180,7 @@ void TelemetryRegisterURL(NSString *name, NSURL *url, NSData *key)
 }
 
 
-static void _TelemetrySend(NSString *name, BOOL force, void (^callback)())
+static void _TelemetrySend(NSString *name, BOOL force, void (^callback)(void))
 {
     if (!sTelemetryQueue) {
         sTelemetryQueue = dispatch_queue_create("Telemetry", DISPATCH_QUEUE_SERIAL);
@@ -206,7 +206,7 @@ void TelemetrySendAll(BOOL force)
     }
 }
 
-extern void TelemetrySendWithCallback(NSString *name, void (^callback)())
+extern void TelemetrySendWithCallback(NSString *name, void (^callback)(void))
 {
     _TelemetrySend(name, YES, callback);
 }
@@ -235,7 +235,7 @@ NSURLRequest *TelemetryMakeURLRequest(NSString *name, NSData *data)
 }
 
 
-NSNumber *TelemetryGetUIDNumber()
+NSNumber *TelemetryGetUIDNumber(void)
 {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
 

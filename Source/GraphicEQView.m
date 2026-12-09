@@ -257,13 +257,13 @@ const CGFloat sTrackWidth      = 5;
 
     AUParameterTree *tree = [_audioUnit parameterTree];
 
-    void (^sendValue)() = ^{
-        NSInteger bandIndex = [_bandViews indexOfObject:_selectedBandView];
+    void (^sendValue)(void) = ^{
+        NSInteger bandIndex = [self->_bandViews indexOfObject:self->_selectedBandView];
         
         if (bandIndex != NSNotFound) {
             AUParameter *parameter = [tree parameterWithID:(AudioUnitParameterID)bandIndex scope:kAudioUnitScope_Global element:0];
 
-            AUValue value = [_selectedBandView value] * 12.0;
+            AUValue value = [self->_selectedBandView value] * 12.0;
             [parameter setValue:value originator:NULL];
         }
     };

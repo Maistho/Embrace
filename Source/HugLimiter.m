@@ -158,7 +158,7 @@ inline static void sDecay(HugLimiter *self, float *left, float *right, size_t fr
 
 #pragma mark - Lifecycle
 
-HugLimiter *HugLimiterCreate()
+HugLimiter *HugLimiterCreate(void)
 {
     HugLimiter *self = malloc(sizeof(HugLimiter));
     

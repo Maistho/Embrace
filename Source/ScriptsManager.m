@@ -17,7 +17,7 @@ NSString * const ScriptsManagerDidReloadNotification = @"ScriptsManagerDidReload
     FileSystemMonitor *_monitor;
 }
 
-static NSArray *sGetScriptFileTypes()
+static NSArray *sGetScriptFileTypes(void)
 {
     return @[
         @"com.apple.applescript.script",

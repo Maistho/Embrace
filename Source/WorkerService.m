@@ -205,17 +205,17 @@ static NSDictionary *sReadLoudness(NSURL *internalURL)
 - (void) performLibraryParseWithReply:(void (^)(NSDictionary *))reply
 {
     dispatch_async(sLibraryQueue, ^{
-        if (!_library) {
+        if (!self->_library) {
             NSError *error = nil;
-            _library = [ITLibrary libraryWithAPIVersion:@"1.0" error:&error];
+            self->_library = [ITLibrary libraryWithAPIVersion:@"1.0" error:&error];
             NSLog(@"%@", error);
         } else {
-            [_library reloadData];
+            [self->_library reloadData];
         }
         
         NSMutableDictionary *result = [NSMutableDictionary dictionary];
         
-        for (ITLibMediaItem *mediaItem in [_library allMediaItems]) {
+        for (ITLibMediaItem *mediaItem in [self->_library allMediaItems]) {
             NSUInteger startTime = [mediaItem startTime];
             NSUInteger stopTime  = [mediaItem stopTime];
 

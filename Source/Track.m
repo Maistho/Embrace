@@ -65,7 +65,7 @@ static NSString * const sPlayedTimeKey        = @"playedTime";
 @dynamic playDuration, silenceAtStart, silenceAtEnd, tonality;
 
 
-static NSURL *sGetStateDirectoryURL()
+static NSURL *sGetStateDirectoryURL(void)
 {
     NSFileManager *manager = [NSFileManager defaultManager];
     NSString *appSupport = GetApplicationSupportDirectory();
@@ -93,7 +93,7 @@ static NSURL *sGetStateURLForUUID(NSUUID *UUID)
 }
 
 
-static NSURL *sGetInternalDirectoryURL()
+static NSURL *sGetInternalDirectoryURL(void)
 {
     NSFileManager *manager = [NSFileManager defaultManager];
     NSString *appSupport = GetApplicationSupportDirectory();
@@ -499,7 +499,7 @@ static NSURL *sGetInternalURLForUUID(NSUUID *UUID, NSString *extension)
     dispatch_async(sResolverQueue, ^{
         NSURL *internalURL;
 
-        void (^setErrorToOpenFailed)() = ^{ 
+        void (^setErrorToOpenFailed)(void) = ^{ 
            [self setError:[NSError errorWithDomain:HugErrorDomain code:HugErrorOpenFailed userInfo:nil]];
         };
 
@@ -544,7 +544,7 @@ static NSURL *sGetInternalURLForUUID(NSUUID *UUID, NSString *extension)
 
             if (!externalURL) {
                 dispatch_async(dispatch_get_main_queue(), ^{
-                    _isResolvingURLs = NO;
+                    self->_isResolvingURLs = NO;
                     setErrorToOpenFailed();
                 });
 
@@ -583,7 +583,7 @@ static NSURL *sGetInternalURLForUUID(NSUUID *UUID, NSString *extension)
             }
 
             dispatch_async(dispatch_get_main_queue(), ^{
-                _isResolvingURLs = NO;
+                self->_isResolvingURLs = NO;
                 [self _handleResolvedExternalURL:externalURL internalURL:internalURL bookmark:bookmark];
             });
             
@@ -592,7 +592,7 @@ static NSURL *sGetInternalURLForUUID(NSUUID *UUID, NSString *extension)
             externalURL = internalURL = nil;
 
             dispatch_async(dispatch_get_main_queue(), ^{
-                _isResolvingURLs = NO;
+                self->_isResolvingURLs = NO;
                 setErrorToOpenFailed();
             });
         }

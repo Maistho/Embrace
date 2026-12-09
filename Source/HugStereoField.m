@@ -15,7 +15,7 @@ struct HugStereoField {
 
 #pragma mark - Public Functions
 
-HugStereoField *HugStereoFieldCreate()
+HugStereoField *HugStereoFieldCreate(void)
 {
     HugStereoField *self = calloc(1, sizeof(HugStereoField));
     return self;

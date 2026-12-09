@@ -6,7 +6,7 @@
 
 static double sTimeBaseFrequency = 0;
 
-static void sInitTimeBase()
+static void sInitTimeBase(void)
 {
     struct mach_timebase_info info;
     mach_timebase_info(&info);
@@ -167,7 +167,7 @@ BOOL HugCheckError(OSStatus error, NSString *category, NSString *operation)
 }
 
 
-BOOL HugCheckErrorGroup(void (^callback)())
+BOOL HugCheckErrorGroup(void (^callback)(void))
 {
     OSStatus previousGroupError = sGroupError;
     callback();

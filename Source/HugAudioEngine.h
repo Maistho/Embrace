@@ -40,7 +40,7 @@
 - (void) updateEffectAudioUnits:(NSArray<AUAudioUnit *> *)effectAudioUnits;
 
 // Graph -> Player
-@property (nonatomic, copy) void (^updateBlock)();
+@property (nonatomic, copy) void (^updateBlock)(void);
 
 @property (nonatomic, readonly) HugPlaybackStatus playbackStatus;
 @property (nonatomic, readonly) NSTimeInterval timeElapsed;

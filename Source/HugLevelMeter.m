@@ -54,7 +54,7 @@ struct HugLevelMeter {
 
 #pragma mark - Lifecycle
 
-HugLevelMeter *HugLevelMeterCreate()
+HugLevelMeter *HugLevelMeterCreate(void)
 {
     HugLevelMeter *self = calloc(1, sizeof(HugLevelMeter));
     

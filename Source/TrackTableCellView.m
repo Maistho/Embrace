@@ -201,7 +201,7 @@
         [context setDuration:0];
         [self _updateView];
     } completionHandler:^{
-        _animatesSpeakerImage = YES;
+        self->_animatesSpeakerImage = YES;
     }];
 }
 

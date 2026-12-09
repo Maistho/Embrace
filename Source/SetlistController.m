@@ -372,7 +372,7 @@ static NSInteger sAutoGapMaximum = 16;
         [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
             [[_dragSongsView animator] setAlphaValue:0];
         } completionHandler:^{
-            [_dragSongsView removeFromSuperview];
+            [self->_dragSongsView removeFromSuperview];
         }];
 
     } else {

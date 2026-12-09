@@ -349,9 +349,9 @@ static NSInteger sGetYear(NSString *yearString)
             
             if ([nsValue isKindOfClass:[NSString class]]) {
                 if ([trackKey isEqualToString:TrackKeyYear]) {
-                    [_metadata setObject:@([nsValue integerValue]) forKey:TrackKeyYear];
+                    [self->_metadata setObject:@([nsValue integerValue]) forKey:TrackKeyYear];
                 } else {
-                    [_metadata setObject:nsValue forKey:trackKey];
+                    [self->_metadata setObject:nsValue forKey:trackKey];
                 }
             }
         }

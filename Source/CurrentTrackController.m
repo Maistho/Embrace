@@ -15,7 +15,7 @@ typedef NS_ENUM(NSInteger, CurrentTrackAppearance) {
 };
 
 
-static CurrentTrackAppearance sGetCurrentTrackAppearance()
+static CurrentTrackAppearance sGetCurrentTrackAppearance(void)
 {
     return [[NSUserDefaults standardUserDefaults] integerForKey:@"CurrentTrackAppearance"];
 }
@@ -27,7 +27,7 @@ static void sSetCurrentTrackAppearance(CurrentTrackAppearance appearance)
 }
 
 
-static BOOL sGetCurrentTrackPinning()
+static BOOL sGetCurrentTrackPinning(void)
 {
     return [[NSUserDefaults standardUserDefaults] boolForKey:@"CurrentTrackPinning"];
 }

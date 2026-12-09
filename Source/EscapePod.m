@@ -721,7 +721,7 @@ static void HandleUncaughtException(NSException *exception)
 
 #pragma mark - Header
 
-static void sSetupHeader()
+static void sSetupHeader(void)
 {
     NSString *header = [NSString stringWithFormat:
         @"arch: %@\n"
@@ -760,7 +760,7 @@ void EscapePodSetCustomString(UInt8 zeroToThree, NSString *string)
 }
 
 
-OSStatus EscapePodInstall()
+OSStatus EscapePodInstall(void)
 {
     __block OSStatus result = noErr;
 
@@ -842,7 +842,7 @@ void EscapePodSetTelemetryName(NSString *telemetryName)
 }
 
 
-NSString *EscapePodGetTelemetryName()
+NSString *EscapePodGetTelemetryName(void)
 {
     return sTelemetryName;
 }
@@ -866,7 +866,7 @@ void EscapePodSetIgnoredThreadProvider(EscapePodIgnoredThreadProvider provider)
 }
 
 
-EscapePodIgnoredThreadProvider EscapePodGetIgnoredThreadProvider()
+EscapePodIgnoredThreadProvider EscapePodGetIgnoredThreadProvider(void)
 {
     return sIgnoredThreadProvider;
 }

@@ -29,7 +29,7 @@ extern void HugLog(NSString *category, NSString *format, ...) NS_FORMAT_FUNCTION
 extern void _HugLogMethod(const char *f);
 
 extern BOOL HugCheckError(OSStatus error, NSString *category, NSString *operation);
-extern BOOL HugCheckErrorGroup(void (^block)());
+extern BOOL HugCheckErrorGroup(void (^block)(void));
 
 
 

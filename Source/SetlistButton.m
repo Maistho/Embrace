@@ -550,11 +550,11 @@ typedef NS_ENUM(NSInteger, SetlistButtonStyle) {
 - (void) drawLayer:(CALayer *)layer inContext:(CGContextRef)ctx
 {
     PerformWithAppearance([self effectiveAppearance], ^{
-        if (layer == _mainLayer) {
-            [self _drawLayer:layer icon:_icon style:_style inContext:ctx];
+        if (layer == self->_mainLayer) {
+            [self _drawLayer:layer icon:self->_icon style:self->_style inContext:ctx];
         
-        } else if (layer == _auxLayer) {
-            [self _drawLayer:layer icon:_auxIcon style:_auxStyle inContext:ctx];
+        } else if (layer == self->_auxLayer) {
+            [self _drawLayer:layer icon:self->_auxIcon style:self->_auxStyle inContext:ctx];
         }
     });
 }

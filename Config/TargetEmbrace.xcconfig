@@ -11,3 +11,7 @@ ALWAYS_SEARCH_USER_PATHS = NO
 CODE_SIGN_ENTITLEMENTS = Resources/Embrace.entitlements
 
 OTHER_LDFLAGS = $(inherited) -framework UniformTypeIdentifiers
+
+// Strip debug-only resources from installed (archived) builds
+EMBRACE_DEBUG_RESOURCES_YES = test_*.m4a rate_*.m4a DebugWindow.xib
+EXCLUDED_SOURCE_FILE_NAMES = $(inherited) $(EMBRACE_DEBUG_RESOURCES_$(DEPLOYMENT_POSTPROCESSING))

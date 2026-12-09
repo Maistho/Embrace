@@ -69,7 +69,7 @@ void EmbraceLogSetDirectory(NSString *path)
 }
 
 
-void EmbraceLogReopenLogFile()
+void EmbraceLogReopenLogFile(void)
 {
     NSFileManager *manager = [NSFileManager defaultManager];
 

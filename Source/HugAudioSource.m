@@ -317,7 +317,7 @@ static OSStatus sConverterInputCallback(
             }
 
             if (frameCount > 0) {
-                ok = [_audioFile readFrames:&frameCount intoBufferList:fillBufferList];
+                ok = [self->_audioFile readFrames:&frameCount intoBufferList:fillBufferList];
             }
 
             // ExtAudioFileRead() is documented to return 0 when the end of the file is reached.

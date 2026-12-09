@@ -25,7 +25,7 @@ extern void TelemetryRegisterURL(NSString *name, NSURL *url, NSData *key);
 extern void TelemetrySend(NSString *name, BOOL force);
 extern void TelemetrySendAll(BOOL force);
 
-extern void TelemetrySendWithCallback(NSString *name, void (^callback)());
+extern void TelemetrySendWithCallback(NSString *name, void (^callback)(void));
 
 extern NSURLRequest *TelemetryMakeURLRequest(NSString *name, NSData *data);
 

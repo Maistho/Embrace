@@ -10,7 +10,7 @@ NSString * const PreferencesDidChangeNotification = @"PreferencesDidChange";
 static NSString * const sDeviceDictionaryUIDKey  = @"DeviceUID";
 static NSString * const sDeviceDictionaryNameKey = @"Name";
 
-static NSDictionary *sGetDefaultValues()
+static NSDictionary *sGetDefaultValues(void)
 {
     static NSDictionary *sDefaultValues = nil;
     static dispatch_once_t onceToken;
@@ -94,7 +94,7 @@ static void sSetDefaultObject(id dictionary, NSString *key, id valueToSave, id d
 }
 
 
-static void sRegisterDefaults()
+static void sRegisterDefaults(void)
 {
     NSMutableDictionary *defaults = [NSMutableDictionary dictionary];
 

@@ -45,7 +45,7 @@ extern BOOL HugCrashPadIsDebuggerAttached(void)
 }
 
 
-mach_port_t HugCrashPadGetIgnoredThread()
+mach_port_t HugCrashPadGetIgnoredThread(void)
 {
     return _HugCrashPadIgnoredThread;
 }

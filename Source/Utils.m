@@ -7,7 +7,7 @@
 #import <AudioToolbox/AudioToolbox.h>
 
 
-static NSArray *sGetTraditionalStringArray()
+static NSArray *sGetTraditionalStringArray(void)
 {
     return @[
         @"",
@@ -23,7 +23,7 @@ static NSArray *sGetTraditionalStringArray()
 }
 
 
-static NSArray *sGetEnharmonicStringArray()
+static NSArray *sGetEnharmonicStringArray(void)
 {
     return @[
         @"",
@@ -39,7 +39,7 @@ static NSArray *sGetEnharmonicStringArray()
 }
 
 
-static NSArray *sGetOpenKeyNotationArray()
+static NSArray *sGetOpenKeyNotationArray(void)
 {
     return @[
         @"",
@@ -142,7 +142,7 @@ static NSString *sFindOrCreateDirectory(
 }
 
 
-NSArray *GetAvailableAudioFileUTIs()
+NSArray *GetAvailableAudioFileUTIs(void)
 {
     CFArrayRef *cfArray = NULL;
     UInt32 size;
@@ -554,7 +554,7 @@ NSString *GetStringForTime(NSTimeInterval time)
 }
 
 
-NSString *GetApplicationSupportDirectory()
+NSString *GetApplicationSupportDirectory(void)
 {
     NSString *name = [[[NSBundle mainBundle] infoDictionary] objectForKey:@"CFBundleExecutable"];
     return sFindOrCreateDirectory(NSApplicationSupportDirectory, NSUserDomainMask, name, NULL);

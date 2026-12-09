@@ -100,12 +100,12 @@ static NSURL *sGetRelaunchURL(NSURL *inURL)
     [[NSRunLoop currentRunLoop] addTimer:_timer forMode:NSDefaultRunLoopMode];
 
     dispatch_async(dispatch_get_main_queue(), ^{
-        NSImage *embraceIcon = [[_embracesAtLaunch lastObject] icon];
+        NSImage *embraceIcon = [[self->_embracesAtLaunch lastObject] icon];
         
         BOOL restart = [self _runAlertWithIcon:embraceIcon];
         NSURL *bundleURL = nil;
         
-        for (NSRunningApplication *app in _embracesAtLaunch) {
+        for (NSRunningApplication *app in self->_embracesAtLaunch) {
             bundleURL = sGetRelaunchURL([app bundleURL]);
             kill([app processIdentifier], 9);
         }

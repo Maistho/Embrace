@@ -256,9 +256,9 @@ static void sBlendComponents(CGFloat *a, CGFloat *b, CGFloat fraction, CGFloat *
         filledColor   = [filledColor   colorUsingColorSpace:sRGBColorSpace];
         redColor      = [redColor      colorUsingColorSpace:sRGBColorSpace];
 
-        [unfilledColor getComponents:_unfilledComponents];
-        [filledColor   getComponents:_filledComponents];
-        [redColor      getComponents:_redComponents];
+        [unfilledColor getComponents:self->_unfilledComponents];
+        [filledColor   getComponents:self->_filledComponents];
+        [redColor      getComponents:self->_redComponents];
     });
     
     [self _updateColors];
